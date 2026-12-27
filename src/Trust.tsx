@@ -161,9 +161,9 @@ export function Advantages() {
       <div className="wrap">
         <Reveal className="sectionIntro">
           <div className="eyebrow">
-            {t("The Astalakshmi advantage", "అష్టలక్ష్మి ప్రత్యేకత")}
+            {t("The Ashtalakshmi advantage", "అష్టలక్ష్మి ప్రత్యేకత")}
           </div>
-          <h2>{t("Why choose Astalakshmi?", "అష్టలక్ష్మిని ఎందుకు ఎంచుకోవాలి?")}</h2>
+          <h2>{t("Why choose Ashtalakshmi?", "అష్టలక్ష్మిని ఎందుకు ఎంచుకోవాలి?")}</h2>
         </Reveal>
         <Reveal>
           <InfoCards cards={benefits} />

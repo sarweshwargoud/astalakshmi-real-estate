@@ -1,4 +1,4 @@
-# Astalakshmi Real Estates
+# Ashtalakshmi Real Estates
 
 The site runs locally with a persistent embedded PostgreSQL demo. It also has a Supabase adapter for production. The two databases are independent.
 
@@ -72,6 +72,6 @@ Set CHROMIUM_PATH to an existing Chromium executable to skip the browser downloa
 
 ## Project notes
 
-[Design and information architecture](DESIGN.md) explains the visual system. Home, listings and owner tools live in src. Shared validation is in server/validation.mjs. The local database adapter is in server/demo.mjs. The homepage cycles through the SV Botanica entrance illustration and the two project drawings. Plans, summaries and galleries at /projects/sv-botanica and /projects/hyde-park use the supplied developer documents in public/projects. Their PDF downloads include the original developer contact details. Those numbers are separate from Astalakshmi's contact settings. The listed counts and areas describe the plans and do not represent current inventory. Hyde Park is marked “to be approved” on its source drawing. The consultant's own listings remain separate.
+[Design and information architecture](DESIGN.md) explains the visual system. Home, listings and owner tools live in src. Shared validation is in server/validation.mjs. The local database adapter is in server/demo.mjs. The homepage cycles through the SV Botanica entrance illustration and the two project drawings. Plans, summaries and galleries at /projects/sv-botanica and /projects/hyde-park use the supplied developer documents in public/projects. Their PDF downloads include the original developer contact details. Those numbers are separate from Ashtalakshmi's contact settings. The listed counts and areas describe the plans and do not represent current inventory. Hyde Park is marked “to be approved” on its source drawing. The consultant's own listings remain separate.
 
 Update src/projects.ts for project descriptions. To regenerate previews from identical editions, install Poppler and run `node scripts/render-projects.mjs`. New editions may require adjusting the crop coordinates. Other property images are illustrative. The founder portrait is the supplied JPEG, framed by CSS.

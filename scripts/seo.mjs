@@ -19,7 +19,7 @@ const routes = {
   "completed-deals": "Completed deals",
   "loan-assistance": "Loan-assisted property deals Hyderabad",
   about: "Tulla Dananjaya Goud Real Estate",
-  contact: "Contact Astalakshmi Real Estates",
+  contact: "Contact Ashtalakshmi Real Estates",
   privacy: "Privacy policy",
   terms: "Terms and conditions",
 };
@@ -51,7 +51,7 @@ const esc = (s) =>
 for (const [path, name] of Object.entries(routes)) {
   const p = properties.find((x) => path === "properties/" + x.id),
     title = esc(
-      name + " | " + (settings.seoTitle || "Astalakshmi Real Estates"),
+      name + " | " + (settings.seoTitle || "Ashtalakshmi Real Estates"),
     );
   const desc = esc(
     p?.data.description ||

@@ -45,6 +45,12 @@ const shot = async (file) => {
 try {
   await goto("/");
   await page.locator(".heroBody").waitFor();
+  const brand = page.locator(".heroBody .brandHeading");
+  assert.equal(await brand.locator("h1").textContent(), "Ashtalakshmi Real Estates");
+  assert.equal(
+    await brand.locator(".brandTagline").textContent(),
+    "Your Land. Your Home. Your Future.",
+  );
   await page.waitForTimeout(900);
   await shot("home");
   assert.equal(await page.locator("#reviews h2").innerText(), "Sample reviews");

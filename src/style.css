@@ -1103,6 +1103,11 @@ textarea {
   font-size: 13px;
   gap: 14px;
 }
+@media (min-width: 1281px) and (max-width: 1340px) {
+  .nav {
+    width: 94%;
+  }
+}
 @media (max-width: 1280px) {
   :root {
     --pad: 5%;
@@ -1282,7 +1287,7 @@ textarea {
     width: 35px;
   }
   .logo span {
-    font-size: 16px;
+    font-size: clamp(14px, 5vw - 2px, 16px);
   }
   .logo small {
     font-size: 7px;
@@ -1497,6 +1502,16 @@ textarea {
   .catalogueBar select {
     font-size: 13px;
     padding: 9px;
+  }
+}
+@media (min-width: 641px) and (max-width: 680px) {
+  .nav .tools .btn svg {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .language svg:first-child {
+    display: none;
   }
 }
 @media (max-width: 410px) {

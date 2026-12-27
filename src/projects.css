@@ -96,9 +96,18 @@
   letter-spacing: -0.042em;
   line-height: 0.99;
 }
+.projectHero .brandTagline {
+  margin-top: clamp(16px, 1.5vw, 26px);
+  color: var(--ink);
+  font-size: clamp(17px, 1.36vw, 24px);
+  font-weight: 650;
+  line-height: 1.45;
+  text-wrap: balance;
+}
 .projectHero .heroBody p {
   max-width: 31em;
   line-height: 1.72;
+  margin-top: 14px;
 }
 .projectHero .eyebrow {
   margin-bottom: 21px;
@@ -913,8 +922,12 @@
     background: var(--trim);
   }
   .projectHero.hero h1 {
-    font-size: clamp(36px, 11.4vw, 58px);
+    font-size: clamp(40px, 13.2vw, 66px);
     line-height: 1.01;
+  }
+  .projectHero .brandTagline {
+    margin-top: 14px;
+    font-size: clamp(14px, 3.95vw, 18px);
   }
   .projectHero h1 > span + span {
     max-width: none;
@@ -932,7 +945,7 @@
     line-height: 1.55;
     text-wrap: balance;
     max-width: 24em;
-    margin: 14px auto 18px;
+    margin: 9px auto 20px;
     color: #62594f;
   }
   .projectHero .heroBody .buttons {

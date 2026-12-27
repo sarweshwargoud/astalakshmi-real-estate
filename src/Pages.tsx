@@ -147,7 +147,7 @@ export default function Pages() {
   return (
     <main className="wrap page">
       <Head
-        label="Astalakshmi Real Estates"
+        label="Ashtalakshmi Real Estates"
         title={t(privacy ? "Privacy Policy" : "Terms and Conditions")}
       />
       <div className="max-w-3xl">

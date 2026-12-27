@@ -28,6 +28,21 @@ export function useSite() {
     s.te ? te || dictionary[en] || en : en;
   return { ...s, t };
 }
+export function BrandHeading({ te }: { te: boolean }) {
+  return (
+    <div className="brandHeading">
+      <h1>
+        <span>{te ? "అష్టలక్ష్మి" : "Ashtalakshmi"}</span>{" "}
+        <span>{te ? "రియల్ ఎస్టేట్స్" : "Real Estates"}</span>
+      </h1>
+      <div className="brandTagline">
+        {te
+          ? "మీ స్థలం. మీ ఇల్లు. మీ భవిష్యత్తు."
+          : "Your Land. Your Home. Your Future."}
+      </div>
+    </div>
+  );
+}
 export async function api(body?: Row): Promise<Row> {
   const response = await fetch(
     "/api/estate",

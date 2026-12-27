@@ -52,7 +52,7 @@ export function Founder() {
               "Founder & Real Estate Consultant",
               "వ్యవస్థాపకుడు, రియల్ ఎస్టేట్ సలహాదారు",
             )}{" "}
-            · Astalakshmi Real Estates
+            · Ashtalakshmi Real Estates
           </p>
           <div className="buttons">
             <button className="btn" onClick={() => contact(false)}>

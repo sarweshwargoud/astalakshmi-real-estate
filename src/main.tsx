@@ -29,6 +29,7 @@ import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "@fontsource/cormorant-garamond/latin-600.css";
 import "./style.css";
 import {
+  BrandHeading,
   Context,
   api,
   Modal,
@@ -95,7 +96,7 @@ function Logo() {
     <Link className="logo" to="/">
       <img src={cfg.logo || "/mark.svg"} alt="" />
       <span>
-        ASTALAKSHMI<small>REAL ESTATES</small>
+        ASHTALAKSHMI<small>REAL ESTATES</small>
       </span>
     </Link>
   );
@@ -292,7 +293,7 @@ function Footer() {
           {data.demo && t(" Local demo mode.", " స్థానిక నమూనా.")}
         </p>
         <div className="row copyright">
-          <span>© Astalakshmi Real Estates. All rights reserved.</span>
+          <span>© Ashtalakshmi Real Estates. All rights reserved.</span>
           <Link to="/privacy">{t("Privacy Policy")}</Link>
           <Link to="/terms">{t("Terms and Conditions")}</Link>
         </div>
@@ -341,7 +342,7 @@ function Site() {
     const title =
       (p ? p.title + " in " + p.location : titles[path] || "Page unavailable") +
       " | " +
-      (cfg.seoTitle || "Astalakshmi Real Estates");
+      (cfg.seoTitle || "Ashtalakshmi Real Estates");
     document.title = title;
     const meta = (key: string, value: string, prop = "name") => {
       const el =
@@ -392,7 +393,7 @@ function Site() {
         : {
             "@context": "https://schema.org",
             "@type": "RealEstateAgent",
-            name: "Astalakshmi Real Estates",
+            name: "Ashtalakshmi Real Estates",
             founder: "Tulla Dananjaya Goud",
             areaServed: "Hyderabad",
             telephone: cfg.phone,
@@ -411,7 +412,15 @@ function Site() {
         </button>
       </div>
     );
-  if (!data) return <div className="loading" />;
+  if (!data)
+    return path === "/" ? (
+      <div className="brandWelcome" role="status">
+        <img width="64" src="/mark.svg" alt="" />
+        <BrandHeading te={te} />
+      </div>
+    ) : (
+      <div className="loading" />
+    );
   const project = projects.find((x) => projectPath(x) === path);
   const showVisit =
     path === "/" || path === "/about" || path.startsWith("/projects");
@@ -427,7 +436,7 @@ function Site() {
       ? "నమస్కారం, " +
         (p ? p.title + " · " + p.location : project?.name || "ఆస్తుల") +
         " గురించి వివరాలు, సందర్శన సమయాలు తెలియజేయండి."
-      : "Hello Astalakshmi Real Estates, I am interested in " +
+      : "Hello Ashtalakshmi Real Estates, I am interested in " +
         (p
           ? p.title + " in " + p.location
           : project

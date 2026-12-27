@@ -1,4 +1,4 @@
-# Astalakshmi Real Estates
+# Ashtalakshmi Real Estates
 
 The palette pairs warm ivory (#FFFCF8) and sand (#F6F0E7) with charcoal text (#292624), bronze controls (#84532F) and fine brass rules (#BD8D5D). Use white for navigation, forms and cards. Cormorant Garamond carries large headlines, Manrope handles controls and tabular figures, and Noto Sans Telugu gets extra leading.
 

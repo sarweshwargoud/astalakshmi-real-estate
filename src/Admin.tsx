@@ -428,7 +428,7 @@ export default function Admin() {
     gcTime: 0,
   });
   useEffect(() => {
-    document.title = "Owner workspace | Astalakshmi";
+    document.title = "Owner workspace | Ashtalakshmi";
     document.documentElement.lang = "en";
     const meta = document.createElement("meta");
     meta.name = "robots";
@@ -457,7 +457,7 @@ export default function Admin() {
         >
           <img width="58" src="/mark.svg" alt="" />
           <h3>Owner sign in</h3>
-          <p>Astalakshmi Real Estates</p>
+          <p>Ashtalakshmi Real Estates</p>
           <label>
             Email
             <input required type="email" name="email" autoComplete="username" />
@@ -643,7 +643,7 @@ function LinkBrand() {
     <a href="/" className="logo">
       <img src="/mark.svg" alt="" />
       <span>
-        ASTALAKSHMI<small>REAL ESTATES</small>
+        ASHTALAKSHMI<small>REAL ESTATES</small>
       </span>
     </a>
   );

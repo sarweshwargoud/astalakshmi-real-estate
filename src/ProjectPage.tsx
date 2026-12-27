@@ -409,7 +409,7 @@ export default function ProjectPage() {
           </table>
         </section>
         <div className="wrap row nextProject">
-          <Link to="/about">{"Astalakshmi Real Estates"}</Link>
+          <Link to="/about">{"Ashtalakshmi Real Estates"}</Link>
           <BookVisit />
         </div>
       </main>

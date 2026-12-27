@@ -23,7 +23,7 @@ import {
   type Project,
   type Plate,
 } from "./projects";
-import { Modal, Reveal, useSite } from "./shared";
+import { BrandHeading, Modal, Reveal, useSite } from "./shared";
 
 export function Viewer({
   slides,
@@ -198,8 +198,14 @@ const slides = [
 ];
 const duration = 5600;
 export function ProjectHero() {
-  const { t, cfg } = useSite(),
+  const { t, cfg, te } = useSite(),
     reduced = useReducedMotion();
+  const projectHeadline = [
+    t(cfg.headline || "", cfg.headlineTe),
+    t(cfg.subheading || "", cfg.subheadingTe),
+  ]
+    .filter(Boolean)
+    .join(" ");
   const [i, set] = useState(0),
     [playing, play] = useState(true),
     [viewer, view] = useState(false),
@@ -263,53 +269,26 @@ export function ProjectHero() {
           ))}
         </button>
         <div className="wrap heroBody">
-          <div className="eyebrow">
-            {t("Kongara Kalan · Telangana", "కొంగర కలాన్ · తెలంగాణ")}
-          </div>
-          <h1>
-            {[
-              t(
-                cfg.headline || "Premium plots in",
-                cfg.headlineTe || "దక్షిణ హైదరాబాద్‌లో",
-              ),
-              t(
-                cfg.subheading || "South Hyderabad.",
-                cfg.subheadingTe || "నివాస స్థలాలు.",
-              ),
-            ].map((line, n) => (
-              <span key={n}>
-                {line.split(" ").map((word, j) => (
-                  <motion.span
-                    key={j}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.58, delay: 0.22 * n + j * 0.075 }}
-                  >
-                    {word}
-                    {j !== line.split(" ").length - 1 ? " " : ""}
-                  </motion.span>
-                ))}
-              </span>
-            ))}
-          </h1>
+          {projectHeadline && <div className="eyebrow">{projectHeadline}</div>}
+          <BrandHeading te={te} />
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.36 }}
+            transition={{ duration: 0.5, delay: 0.12 }}
           >
             <p>
               <span className="wideIntro">
                 {t(
                   cfg.intro ||
-                    "Explore SV Botanica and Hyde Park in Kongara Kalan. Compare layouts, check plot sizes and plan a visit with our local consultant.",
+                    "Explore premium plots at SV Botanica and Hyde Park in Kongara Kalan, South Hyderabad. Compare layouts, check plot sizes and plan a visit.",
                   cfg.introTe ||
                     "కొంగర కలాన్‌లో ఎస్‌వీ బొటానికా, హైడ్ పార్క్ లేఅవుట్లు, ప్లాట్ల కొలతలు పోల్చండి. మా సలహాదారుతో స్థల సందర్శన ఏర్పాటు చేసుకోండి.",
                 )}
               </span>
               <span className="compactIntro">
                 {t(
-                  cfg.intro || "Compare plots and layouts at SV Botanica and Hyde Park.",
-                  cfg.introTe || "ఎస్‌వీ బొటానికా, హైడ్ పార్క్ లేఅవుట్లు, ప్లాట్ల కొలతలు పోల్చండి.",
+                  cfg.intro || "Explore plots at SV Botanica and Hyde Park in Kongara Kalan.",
+                  cfg.introTe || "కొంగర కలాన్‌లో ఎస్‌వీ బొటానికా, హైడ్ పార్క్ లేఅవుట్లు చూడండి.",
                 )}
               </span>
             </p>
@@ -475,7 +454,7 @@ export function AboutIntro() {
     <section className="aboutCompany wrap block split">
       <Reveal>
         <div className="eyebrow">{t("Who we are", "మా గురించి")}</div>
-        <h2>{t("Astalakshmi Real Estates", "అష్టలక్ష్మి రియల్ ఎస్టేట్స్")}</h2>
+        <h2>{t("Ashtalakshmi Real Estates", "అష్టలక్ష్మి రియల్ ఎస్టేట్స్")}</h2>
         <p>
           {t(
             "We help families and land buyers compare plots, independent houses and resale opportunities across Hyderabad. Our founder, Tulla Dananjaya Goud, works directly with buyers and owners to arrange visits and discuss the next steps.",

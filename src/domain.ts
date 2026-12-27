@@ -135,7 +135,7 @@ export function financials(t: Row, payments: Row[]) {
   };
 }
 export const disclaimer =
-  "Loan assistance is subject to applicable terms and conditions, applicant eligibility, property eligibility, lender policies, documentation and approval. Astalakshmi Real Estates does not guarantee loan approval, interest rates or disbursement. Financing decisions are made by the respective lending institutions.";
+  "Loan assistance is subject to applicable terms and conditions, applicant eligibility, property eligibility, lender policies, documentation and approval. Ashtalakshmi Real Estates does not guarantee loan approval, interest rates or disbursement. Financing decisions are made by the respective lending institutions.";
 export const teluguDisclaimer =
   "రుణ సహాయం నిబంధనలు, దరఖాస్తుదారు మరియు ఆస్తి అర్హత, రుణదాత విధానాలు, పత్రాలు, ఆమోదంపై ఆధారపడి ఉంటుంది. అష్టలక్ష్మి రియల్ ఎస్టేట్స్ రుణ మంజూరు, వడ్డీ రేటు లేదా రుణ చెల్లింపునకు హామీ ఇవ్వదు. తుది నిర్ణయం సంబంధిత రుణ సంస్థదే.";
 export const dictionary: Record<string, string> = {
