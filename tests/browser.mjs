@@ -129,6 +129,8 @@ try {
   await page.locator(".filter button").first().click();
   await btn("Shamirpet").click();
   await btn("Search").click();
+  await page.waitForURL(/location=Shamirpet/);
+  await page.getByRole("heading", { name: "Buy Properties" }).waitFor();
   await page.locator("article").first().waitFor();
   assert.equal(await page.locator("article").count(), 1);
   assert.ok(page.url().includes("location=Shamirpet"));
