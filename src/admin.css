@@ -1,0 +1,137 @@
+.admin {
+  display: grid;
+  grid-template-columns: 252px 1fr;
+  min-height: 100vh;
+}
+.admin aside {
+  background: var(--green);
+  color: white;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.admin aside button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.admin aside button:hover,
+.admin aside .selected {
+  background: var(--em);
+}
+.admin .logo {
+  margin: 0 auto 20px;
+}
+.admin .logo span {
+  font-size: 17px;
+}
+.admin main {
+  min-width: 0;
+  padding: 4vh 4vw;
+}
+.admin h2 {
+  font-size: 44px;
+}
+.signin {
+  background: var(--green);
+  display: grid;
+  place-content: center;
+  min-height: 100svh;
+}
+.signin form {
+  width: min(410px, 94vw);
+}
+.signin img {
+  padding: 8px;
+  background: var(--green);
+  border-radius: 10px;
+}
+.signin label {
+  margin: 20px 0;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.metrics > div,
+.record,
+.kanban button {
+  background: white;
+  border: 1px solid var(--rule);
+  padding: 20px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.metrics strong {
+  font-size: 25px;
+  display: block;
+  margin-top: 12px;
+}
+.record {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+.kanban {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  overflow: auto;
+  padding-bottom: 15px;
+}
+.kanban > div {
+  flex: 0 0 245px;
+  background: var(--wash);
+  border-radius: 8px;
+  padding: 15px;
+  min-height: 310px;
+}
+.kanban button {
+  text-align: left;
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.kanban button:hover {
+  border-color: var(--green);
+}
+@media (max-width: 850px) {
+  .admin {
+    display: block;
+  }
+  .admin aside {
+    flex-direction: row;
+    overflow: auto;
+    padding: 10px;
+  }
+  .admin aside button {
+    white-space: nowrap;
+  }
+  .admin .logo {
+    display: none;
+  }
+  .record {
+    flex-wrap: wrap;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metrics > div {
+    padding: 12px;
+  }
+  .metrics strong {
+    font-size: 20px;
+  }
+}

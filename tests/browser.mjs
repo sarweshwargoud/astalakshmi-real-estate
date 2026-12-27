@@ -1,0 +1,296 @@
+import { chromium } from "@playwright/test";
+import { preview } from "vite";
+import { readFileSync, mkdirSync, mkdtempSync } from "node:fs";
+import assert from "node:assert/strict";
+import { demo } from "../server/demo.mjs";
+import { handle } from "../api/estate.mjs";
+mkdirSync("tmp", { recursive: true });
+const dir = mkdtempSync("tmp/browser-");
+const local = demo(dir);
+const server = await preview({
+  configFile: false,
+  preview: { port: 4277, strictPort: true },
+  plugins: [
+    {
+      name: "test",
+      configurePreviewServer(s) {
+        s.middlewares.use("/api/estate", (req, res) => handle(req, res, local));
+      },
+    },
+  ],
+});
+const b = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+});
+const page = await b.newPage({
+  viewport: { width: 1440, height: 900 },
+  reducedMotion: "reduce",
+});
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+page.setDefaultTimeout(12000);
+const goto = async (path) => {
+  await page.goto("http://localhost:4277" + path, {
+    waitUntil: "domcontentloaded",
+  });
+  await page.waitForSelector("main,.signin", { timeout: 20000 });
+};
+const btn = (name) => page.getByRole("button", { name, exact: true }).first();
+const fill = (name, val) =>
+  page.getByLabel(name, { exact: true }).first().fill(val);
+const shot = async (file) => {
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: "tmp/" + file + ".jpg" });
+};
+try {
+  await goto("/");
+  await page.locator(".heroBody").waitFor();
+  await page.waitForTimeout(900);
+  await shot("home");
+  // Reduced motion keeps autoplay off but leaves manual controls available.
+  assert.equal(
+    await page.locator(".projectHero").getAttribute("data-slide"),
+    "1",
+  );
+  await btn("Next slide").click();
+  await btn("Next slide").click();
+  assert.equal(
+    await page.locator(".projectHero").getAttribute("data-slide"),
+    "3",
+  );
+  await page.locator(".layoutPeek").click();
+  await btn("Zoom in").click();
+  assert.ok(
+    await page
+      .locator(".planViewer")
+      .evaluate((el) => el.scrollHeight > el.clientHeight),
+  );
+  await btn("Previous image").click();
+  await page.locator(".planViewer img[src*=botanica]").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator(".development").last().click();
+  await page
+    .getByText(/The drawing says/)
+    .first()
+    .waitFor();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator(".projectBanner a[download]").click(),
+  ]);
+  assert.equal(download.suggestedFilename(), "hyde-park.pdf");
+  await page.locator(".question button").first().click();
+  await page.locator(".question p").first().waitFor();
+  await page.locator(".projectBanner .bookVisit").click();
+  assert.equal(
+    await page.locator(".modal select").inputValue(),
+    "Hyde Park · Kongara Kalan",
+  );
+  await fill("Full name", "Sample visitor");
+  await fill("Mobile number", "9000000000");
+  await fill("Visit date and time (IST)", "2099-01-01T10:00");
+  await page.locator(".modal input[type=checkbox]").check();
+  await btn("Submit enquiry").click();
+  await page.locator(".success").waitFor();
+  await page.keyboard.press("Escape");
+  await goto("/projects/sv-botanica");
+  await page.locator(".planPreview").click();
+  await page.locator(".planViewer img").waitFor();
+  await page.keyboard.press("Escape");
+  await goto("/");
+  console.log("Project plans, zoom, downloads, FAQ and visit request OK");
+  await page.locator(".filter button").first().click();
+  await btn("Shamirpet").click();
+  await btn("Search").click();
+  await page.locator("article").first().waitFor();
+  assert.equal(await page.locator("article").count(), 1);
+  assert.ok(page.url().includes("location=Shamirpet"));
+  await page.locator("article .save:not(.on)").first().click();
+  await page.reload();
+  await page.locator("article .save.on").waitFor();
+  await page.getByText("View details", { exact: true }).first().click();
+  await page.locator(".gallery").waitFor();
+  await shot("details");
+  await page.locator(".gallery>button").click();
+  await page.locator(".gallery.large").waitFor();
+  await page.keyboard.press("Escape");
+  await btn("Schedule Visit").click();
+  await fill("Full name", "Example Buyer");
+  await fill("Mobile number", "9000000000");
+  await fill("Visit date and time (IST)", "2099-01-01T10:00");
+  await page.locator(".modal input[type=checkbox]").check();
+  await btn("Submit enquiry").click();
+  await page.locator(".success").waitFor();
+  console.log("Search, save, gallery and site visit OK");
+  await goto("/loan-assistance");
+  await page.getByText("₹34,713").waitFor();
+  await page.locator("input[type=number]").nth(3).fill("0");
+  await page.getByText("₹16,667").waitFor();
+  await shot("loan");
+  await fill("Full name", "Example Buyer");
+  await fill("Mobile number", "9000000000");
+  await fill("Preferred property", "House");
+  await fill("Required loan amount", "1000000");
+  await page.locator("select").first().selectOption("Other");
+  await fill("Preferred callback time", "Afternoon");
+  await page.locator("input[type=checkbox]").check();
+  await btn("Submit enquiry").click();
+  await page.locator(".success").waitFor();
+  await goto("/sell");
+  await page.locator("select").first().selectOption("Residential plot");
+  await fill("Location", "Medchal");
+  await fill("Property area", "200");
+  await fill("Expected price", "2500000");
+  await btn("Continue").click();
+  await fill("Facing", "North");
+  await btn("Continue").click();
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(["public/0.webp", "public/6.webp"]);
+  await page.locator('button[aria-label="Remove"]').last().waitFor();
+  await page.locator('button[aria-label="Move left"]').last().click();
+  await page.locator('button[aria-label="Remove"]').last().click();
+  await btn("Continue").click();
+  await fill("Full name", "Example Seller");
+  await fill("Mobile number", "9000000000");
+  await btn("Continue").click();
+  for (const c of await page.locator("input[type=checkbox]").all())
+    await c.check();
+  await btn("Submit property").click();
+  await page.locator(".success").waitFor();
+  console.log("Loan calculator, loan enquiry, seller upload and review OK");
+  await goto("/admin");
+  await fill("Email", "demo@example.com");
+  await fill("Password", readFileSync(dir + "/admin-password.txt", "utf8"));
+  await btn("Sign in").click();
+  await page.locator(".metrics").waitFor();
+  await shot("dashboard");
+  await btn("Site visits").click();
+  await page
+    .locator(".record")
+    .filter({ hasText: "Hyde Park · Kongara Kalan" })
+    .waitFor();
+  await btn("Review queue").click();
+  await btn("Open").click();
+  await btn("Prepare listing").click();
+  await fill("Property title *", "Sample land");
+  await page.locator(".modal select").last().waitFor();
+  await btn("Save changes").click();
+  await page.getByText(/Draft created/).waitFor();
+  await btn("Properties").click();
+  await page
+    .locator(".record")
+    .filter({ hasText: "Sample land" })
+    .getByText("Open")
+    .click();
+  await page.locator(".modal select").nth(3).selectOption("Available");
+  await page.getByLabel("Published", { exact: true }).check();
+  await btn("Save changes").click();
+  await page.locator(".modal").waitFor({ state: "detached" });
+  await btn("Leads").click();
+  await page.locator(".kanban button").first().click();
+  await page
+    .locator(".modal select")
+    .first()
+    .selectOption("Site Visit Scheduled");
+  await btn("Save changes").click();
+  await page.locator(".modal").waitFor({ state: "detached" });
+  await btn("Transactions").click();
+  await btn("Add record").click();
+  await fill("Current owner *", "Sample owner");
+  await fill("Interested buyer *", "Sample buyer");
+  await fill("Agreed sale value (₹) *", "5000000");
+  await fill("Booking advance (₹) *", "200000");
+  await fill("Seller commission (₹)", "50000");
+  await fill("Buyer commission (₹)", "50000");
+  await btn("Save changes").click();
+  await page
+    .locator(".record")
+    .filter({ hasText: "Balance ₹48,00,000" })
+    .waitFor();
+  await btn("Payments").click();
+  await btn("Add record").click();
+  const payment = page.locator(".modal select");
+  await payment.nth(0).selectOption({ index: 1 });
+  await fill("Payment (₹) *", "20000");
+  await fill("Date *", "2026-01-02");
+  await payment.nth(1).selectOption("UPI");
+  await fill("Payer *", "Sample owner");
+  await fill("Recipient *", "Sample agent");
+  await payment.nth(2).selectOption("Commission");
+  await fill("Reference *", "EXAMPLE");
+  await payment.nth(3).selectOption("Received");
+  await btn("Save changes").click();
+  await page.locator(".modal").waitFor({ state: "detached" });
+  await btn("Overview").click();
+  await page.locator(".metrics").getByText("₹80,000").waitFor();
+  await page.locator(".metrics").getByText("₹20,000").waitFor();
+  console.log("Ledger, payment and commission dashboard OK");
+  await btn("Sign out").click();
+  await page.locator(".signin").waitFor();
+  await goto("/properties");
+  await page.getByText("Sample land").first().waitFor();
+  assert.equal(await page.getByText("Example Seller").count(), 0);
+  console.log("Admin authentication, publication and lead status OK");
+  await page.locator("article .save:not(.on)").first().click();
+  await goto("/saved");
+  await page.locator(".compare").waitFor();
+  await page.locator("table").waitFor();
+  await goto("/properties?view=map");
+  await page.locator(".pin").first().waitFor();
+  await page.locator(".pin").first().click({ force: true });
+  await goto("/about");
+  await page.locator(".portrait img").waitFor();
+  await shot("founder");
+  await goto("/completed-deals");
+  await page.locator("select").last().selectOption("2024");
+  assert.equal(await page.locator(".cards .photo").count(), 3);
+  console.log("Comparison, map markers, founder and sold portfolio filters OK");
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of [
+    "/",
+    "/projects",
+    "/projects/sv-botanica",
+    "/projects/hyde-park",
+    "/saved",
+    "/resale",
+    "/rent",
+    "/lands",
+    "/sell",
+    "/loan-assistance",
+    "/about",
+    "/completed-deals",
+    "/contact",
+    "/terms",
+    "/privacy",
+  ]) {
+    await goto(path);
+    await page.waitForTimeout(300);
+    assert.ok(
+      await page
+        .locator("body")
+        .evaluate((b) => b.scrollWidth <= innerWidth + 1),
+      "Overflow " + path,
+    );
+    if (path === "/") {
+      await shot("mobile");
+      await btn("English / తెలుగు").click();
+      await page
+        .getByText("సేవలు", { exact: true })
+        .first()
+        .waitFor({ state: "attached" });
+      await shot("telugu");
+      await btn("English / తెలుగు").click();
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log("Mobile routes and language OK");
+} catch (e) {
+  await shot("failure");
+  console.error(errors, e);
+  throw e;
+} finally {
+  await b.close();
+  server.httpServer.closeAllConnections();
+  server.httpServer.close();
+}
+process.exit(0);

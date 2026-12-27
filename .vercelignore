@@ -1,0 +1,9 @@
+tmp
+.demo
+.env*
+supabase/.temp
+node_modules
+dist
+delivery
+test-results
+playwright-report
