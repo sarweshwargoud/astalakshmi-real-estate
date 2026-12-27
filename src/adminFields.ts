@@ -1,3 +1,4 @@
+import { officeDefaults } from "./office";
 import { kinds, units, docs, type Row } from "./domain";
 export const sections: Record<string, string> = {
   overview: "Overview",
@@ -236,7 +237,9 @@ export const fields: Record<string, Field[]> = {
     publish,
   ],
   business_settings: [
-    ["phone", "Business mobile"],
+    ["officeName", "Office name"],
+    ["phone", "Primary mobile"],
+    ["alternatePhone", "Alternate mobile"],
     ["whatsapp", "WhatsApp"],
     ["address", "Office address"],
     ["email", "Business email", "email"],
@@ -265,6 +268,7 @@ export const fields: Record<string, Field[]> = {
   ],
 };
 export const defaults: Record<string, Row> = {
+  business_settings: officeDefaults,
   properties: { status: "Draft", intent: "Buy", unit: "sq. yd." },
   transactions: {
     model: "Brokerage",

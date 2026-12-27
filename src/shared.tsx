@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowRight, Heart, X, Phone } from "lucide-react";
 import { motion } from "framer-motion";
+import { faWhatsapp } from "@fortawesome/free-brands-svg-icons/faWhatsapp";
+import { faInstagram } from "@fortawesome/free-brands-svg-icons/faInstagram";
+import { officeDefaults } from "./office";
 import {
   type Property,
   type Row,
@@ -33,7 +36,7 @@ export function BrandHeading({ te }: { te: boolean }) {
     <div className="brandHeading">
       <h1>
         <span>{te ? "అష్టలక్ష్మి" : "Ashtalakshmi"}</span>{" "}
-        <span>{te ? "రియల్ ఎస్టేట్స్" : "Real Estates"}</span>
+        <span>{te ? "ఇన్‌ఫ్రా డెవలపర్స్" : "Infra Developers"}</span>
       </h1>
       <div className="brandTagline">
         {te
@@ -122,22 +125,33 @@ export function Save({ p }: { p: Property }) {
     </button>
   );
 }
-export function WhatsApp() {
+function SocialIcon({ icon }: { icon: typeof faWhatsapp }) {
+  const [width, height, , , path] = icon.icon;
   return (
     <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinejoin="round"
+      viewBox={`0 0 ${width} ${height}`}
+      fill="currentColor"
+      aria-hidden="true"
+      className={icon.iconName + "Glyph"}
     >
-      <path d="M4.1 17.1A9.6 9.6 0 1 1 7 20L2 21.7z" />
-      <path
-        fill="currentColor"
-        stroke="none"
-        d="M8 6.5c.4-.3 1.1-.3 1.4.1l1.2 2.7c.1.4-.5 1-1 1.6.8 1.7 2 2.8 3.7 3.5l1.3-1.3c.3-.2 2.9 1 3 1.3.4 1.6-1.4 3.1-3 2.9-3.7-.4-8-4.4-8.2-7.9 0-1.1.8-2.4 1.6-2.9Z"
-      />
+      <path d={String(path)} />
     </svg>
+  );
+}
+export function WhatsApp() {
+  return <SocialIcon icon={faWhatsapp} />;
+}
+export function InstagramLink() {
+  const { cfg, t } = useSite();
+  const profile = /^https:\/\/(?:www\.)?instagram\.com\//i.test(cfg.instagram)
+    ? cfg.instagram
+    : "https://www.instagram.com/explore/search/keyword/?q=" +
+      encodeURIComponent(officeDefaults.officeName);
+  return (
+    <a className="instagramLink" href={profile} target="_blank" rel="noreferrer">
+      <SocialIcon icon={faInstagram} />
+      <span>{t("Follow us on Instagram", "Instagramలో మమ్మల్ని అనుసరించండి")}</span>
+    </a>
   );
 }
 export function Actions({ p }: { p?: Property }) {

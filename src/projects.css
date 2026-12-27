@@ -616,7 +616,7 @@
   padding: 0 16px;
   border-radius: 30px;
 }
-.floatingVisit + .whatsapp {
+.floatingVisit + .socialLinks {
   bottom: 80px;
   right: 1.5%;
 }
@@ -710,13 +710,15 @@
   .portfolioPair {
     grid-template-columns: 1fr;
   }
-  .floatingVisit {
+  .floatingVisit,
+  .socialLinks {
     display: none;
   }
   .mobileBar.homeActions {
     display: flex;
+    flex-wrap: wrap;
     position: static;
-    padding: 16px var(--pad);
+    padding: 8px var(--pad) 16px;
     gap: 8px;
     background: white;
     box-shadow: none;
@@ -729,11 +731,12 @@
     font-size: 12px;
     gap: 4px;
   }
-  .homeActions .btn:nth-child(2) {
+  .homeActions .btn:has(.whatsappGlyph) {
     flex: 1.25;
   }
-  #root:has(.homeActions) > .whatsapp {
-    display: none;
+  .homeActions .instagramLink {
+    flex-basis: 100%;
+    font-size: 13px;
   }
   .projectFeatures {
     gap: 10px;
@@ -797,8 +800,11 @@
   .homeActions .btn {
     font-size: 11px;
   }
-  .homeActions .btn svg {
+  .homeActions .btn svg:not(.whatsappGlyph) {
     display: none;
+  }
+  .homeActions .btn .whatsappGlyph {
+    width: 15px;
   }
 }
 .printStage {

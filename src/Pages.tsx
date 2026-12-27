@@ -1,9 +1,11 @@
+import { OfficeLocation, OfficePhones } from "./OfficeDetails";
+import { indianMobile } from "./office";
 import { AboutIntro, Portfolio } from "./Portfolio";
 import { Link, useLocation } from "react-router-dom";
 import { Founder, Deals } from "./Home";
 import { Journey } from "./Trust";
 import { Enquiry } from "./Forms";
-import { Head, useSite, Disclaimer } from "./shared";
+import { Head, useSite, Disclaimer, WhatsApp } from "./shared";
 export default function Pages() {
   const { pathname } = useLocation(),
     { t, cfg, contact } = useSite();
@@ -50,50 +52,25 @@ export default function Pages() {
           )}
         />
         <div className="split contact">
-          <div>
-            <h3>Tulla Dananjaya Goud</h3>
+          <div id="office">
+            <div className="eyebrow">{t("Office location", "కార్యాలయం")}</div>
+            <OfficeLocation />
+            <h3>{t("Tulla Dananjay Goud", "తుళ్ల ధనంజయ్ గౌడ్")}</h3>
             <p>
               {t(
-                "Founder & Real Estate Consultant",
-                "వ్యవస్థాపకుడు, రియల్ ఎస్టేట్ సలహాదారు",
+                "Contact me to buy or sell plots, land and houses.",
+                "ప్లాట్లు, భూములు, ఇళ్ల కొనుగోలు లేదా అమ్మకం కోసం నన్ను సంప్రదించండి.",
               )}
             </p>
-            <dl>
-              {[
-                ["Office address", "కార్యాలయం", "address"],
-                ["Call", "ఫోన్", "phone"],
-                ["WhatsApp", "WhatsApp", "whatsapp"],
-                ["Email", "ఈమెయిల్", "email"],
-                ["Business hours (IST)", "పని వేళలు", "hours"],
-              ].map(([k, v, f]) => (
-                <div key={k}>
-                  <dt>{t(k, v)}</dt>
-                  <dd>{cfg[f] || t("To be confirmed", "ఇంకా నిర్ధారించలేదు")}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="buttons">
-              <button className="btn" onClick={() => contact(false)}>
-                {t("Call")}
-              </button>
+            <OfficePhones />
+            {cfg.hours && <p>{t("Business hours (IST)", "పని వేళలు")} · {cfg.hours}</p>}
+            {cfg.email && <a className="textlink" href={"mailto:" + cfg.email}>{cfg.email}</a>}
+            {indianMobile(cfg.whatsapp) && (
               <button className="btn line" onClick={() => contact(true)}>
+                <WhatsApp />
                 WhatsApp
               </button>
-            </div>
-            <a
-              target="_blank"
-              rel="noreferrer"
-              className="textlink my-6"
-              href={
-                "https://www.google.com/maps/search/?api=1&query=" +
-                encodeURIComponent(cfg.address || "Hyderabad Telangana")
-              }
-            >
-              {cfg.address
-                ? t("Office map", "కార్యాలయ పటం")
-                : t("Hyderabad service area map", "హైదరాబాద్ సేవా ప్రాంతం")}{" "}
-              ↗
-            </a>
+            )}
           </div>
           <div className="panel">
             <Enquiry service="Property Consultation" />
@@ -147,7 +124,7 @@ export default function Pages() {
   return (
     <main className="wrap page">
       <Head
-        label="Ashtalakshmi Real Estates"
+        label="Ashtalakshmi Infra Developers"
         title={t(privacy ? "Privacy Policy" : "Terms and Conditions")}
       />
       <div className="max-w-3xl">

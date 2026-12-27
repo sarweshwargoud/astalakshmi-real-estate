@@ -1,3 +1,4 @@
+import { OfficeLocation } from "./OfficeDetails";
 import { useState } from "react";
 import { Advantages, Journey, Reviews } from "./Trust";
 import { Portfolio, ProjectHero } from "./Portfolio";
@@ -14,7 +15,7 @@ import {
   MessagesSquare,
 } from "lucide-react";
 import { Cards, SearchPanel } from "./Catalogue";
-import { useSite, Reveal, WhatsApp } from "./shared";
+import { useSite, Reveal, WhatsApp, InstagramLink } from "./shared";
 import { regions, type Row, price } from "./domain";
 export function Founder() {
   const { t, cfg, ask, contact } = useSite();
@@ -24,7 +25,7 @@ export function Founder() {
         <Reveal className="portrait">
           <img
             src={cfg.portrait || "/founder.jpg"}
-            alt="Tulla Dananjaya Goud"
+            alt="Tulla Dananjay Goud"
             loading="lazy"
           />
         </Reveal>
@@ -46,14 +47,15 @@ export function Founder() {
                 "మీ అవసరాలు, అభిరుచులు, బడ్జెట్ తెలుసుకుని తగిన ఆస్తి ఎంపిక నుంచి సందర్శన, పత్రాల సమన్వయం వరకు మీకు తోడుగా ఉంటాను.",
             )}
           </p>
-          <h3>{t("Tulla Dananjaya Goud", "తుళ్ల ధనంజయ గౌడ్")}</h3>
+          <h3>{t("Tulla Dananjay Goud", "తుళ్ల ధనంజయ్ గౌడ్")}</h3>
           <p>
             {t(
               "Founder & Real Estate Consultant",
               "వ్యవస్థాపకుడు, రియల్ ఎస్టేట్ సలహాదారు",
             )}{" "}
-            · Ashtalakshmi Real Estates
+            · Ashtalakshmi Infra Developers
           </p>
+          <OfficeLocation />
           <div className="buttons">
             <button className="btn" onClick={() => contact(false)}>
               {t("Speak with the Founder", "వ్యవస్థాపకుడితో మాట్లాడండి")}
@@ -265,6 +267,7 @@ export default function Home() {
       <ProjectHero />
       <Portfolio />
       <div className="mobileBar homeActions">
+        <InstagramLink />
         <VisitActions />
       </div>
       <Advantages />

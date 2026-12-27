@@ -120,11 +120,10 @@ dd {
   margin: 18px 0;
 }
 @media (min-width: 921px) and (max-width: 1400px) {
-  .whatsapp {
+  .socialLinks {
     right: 10px;
     bottom: 10px;
-    width: 48px;
-    height: 48px;
+    --social-size: 48px;
   }
 }
 @media (max-width: 920px) {

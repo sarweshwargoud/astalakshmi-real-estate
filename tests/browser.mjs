@@ -46,7 +46,27 @@ try {
   await goto("/");
   await page.locator(".heroBody").waitFor();
   const brand = page.locator(".heroBody .brandHeading");
-  assert.equal(await brand.locator("h1").textContent(), "Ashtalakshmi Real Estates");
+  assert.equal(await brand.locator("h1").textContent(), "Ashtalakshmi Infra Developers");
+  const follow = page.locator(".socialLinks .instagramLink");
+  const chat = page.locator(".socialLinks .whatsapp");
+  assert.match(await follow.getAttribute("href"), /^https:\/\/(www\.)?instagram\.com\//);
+  assert.ok(await follow.locator(".instagramGlyph").isVisible());
+  assert.ok(await chat.locator(".whatsappGlyph").isVisible());
+  assert.ok((await follow.boundingBox()).y < (await chat.boundingBox()).y);
+  const whatsapp = await chat.evaluate((button) => {
+    const original = window.open;
+    let target;
+    try {
+      window.open = (url) => { target = url; };
+      button.click();
+      return target;
+    } finally {
+      window.open = original;
+    }
+  });
+  const enquiry = new URL(whatsapp);
+  assert.equal(enquiry.origin + enquiry.pathname, "https://wa.me/919948357558");
+  assert.match(enquiry.searchParams.get("text"), /Ashtalakshmi Infra Developers/);
   assert.equal(
     await brand.locator(".brandTagline").textContent(),
     "Your Land. Your Home. Your Future.",
@@ -281,6 +301,9 @@ try {
     );
     if (path === "/") {
       await shot("mobile");
+      assert.ok(await page.locator(".socialLinks").isHidden());
+      assert.ok(await page.locator(".homeActions .instagramLink").isVisible());
+      assert.ok(await page.locator(".homeActions .whatsappGlyph").isVisible());
       for (const slide of [2, 3]) {
         await btn("Slide " + slide).click();
         const readable = await page.locator(".projectHero").evaluate((hero) => {

@@ -1,7 +1,7 @@
 import { Suspense, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Expand, Share2 } from "lucide-react";
-import { Actions, Save, useSite, Modal, Empty, Disclaimer } from "./shared";
+import { Actions, Save, useSite, Modal, Empty, Disclaimer, WhatsApp } from "./shared";
 import { Cards, MapView } from "./Catalogue";
 import { docs, price } from "./domain";
 export default function Details() {
@@ -181,6 +181,7 @@ export default function Details() {
             {t("Call")}
           </button>
           <button className="btn line" onClick={() => contact(true, p)}>
+            <WhatsApp />
             WhatsApp
           </button>
           {p.loan && (

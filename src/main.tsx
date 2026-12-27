@@ -1,3 +1,5 @@
+import { OfficeLocation, OfficePhones } from "./OfficeDetails";
+import { indianMobile, officeDefaults, officeMap, officeNumbers } from "./office";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -34,6 +36,7 @@ import {
   api,
   Modal,
   WhatsApp,
+  InstagramLink,
   useSite,
   Actions,
   Disclaimer,
@@ -96,7 +99,7 @@ function Logo() {
     <Link className="logo" to="/">
       <img src={cfg.logo || "/mark.svg"} alt="" />
       <span>
-        ASHTALAKSHMI<small>REAL ESTATES</small>
+        ASHTALAKSHMI{" "}<small>INFRA DEVELOPERS</small>
       </span>
     </Link>
   );
@@ -244,14 +247,14 @@ function Footer() {
                 "మీ స్థలం. మీ ఇల్లు. మీ భవిష్యత్తు.",
               )}
             </p>
-            <p>
-              Tulla Dananjaya Goud
-              <br />
-              {cfg.address || "Hyderabad, Telangana"}
-              <br />
-              {cfg.phone} {cfg.email}
-            </p>
-            {["instagram", "facebook", "linkedin"].map(
+            <address className="footerOffice">
+              <p>{t("Tulla Dananjay Goud", "తుళ్ల ధనంజయ్ గౌడ్")}</p>
+              <OfficeLocation />
+              <OfficePhones />
+              {cfg.email && <a href={"mailto:" + cfg.email}>{cfg.email}</a>}
+            </address>
+            <InstagramLink />
+            {["facebook", "linkedin"].map(
               (k) =>
                 /^https:\/\//.test(cfg[k]) && (
                   <a key={k} href={cfg[k]}>
@@ -293,7 +296,7 @@ function Footer() {
           {data.demo && t(" Local demo mode.", " స్థానిక నమూనా.")}
         </p>
         <div className="row copyright">
-          <span>© Ashtalakshmi Real Estates. All rights reserved.</span>
+          <span>© Ashtalakshmi Infra Developers. All rights reserved.</span>
           <Link to="/privacy">{t("Privacy Policy")}</Link>
           <Link to="/terms">{t("Terms and Conditions")}</Link>
         </div>
@@ -320,7 +323,7 @@ function Site() {
     price: +p.price,
     area: +p.area,
   }));
-  const cfg = data?.business_settings[0] || {};
+  const cfg: Row = { ...officeDefaults, ...data?.business_settings[0] };
   const ready = Boolean(data);
   useEffect(() => {
     if (!ready) return;
@@ -342,7 +345,7 @@ function Site() {
     const title =
       (p ? p.title + " in " + p.location : titles[path] || "Page unavailable") +
       " | " +
-      (cfg.seoTitle || "Ashtalakshmi Real Estates");
+      (cfg.seoTitle || "Ashtalakshmi Infra Developers");
     document.title = title;
     const meta = (key: string, value: string, prop = "name") => {
       const el =
@@ -393,10 +396,12 @@ function Site() {
         : {
             "@context": "https://schema.org",
             "@type": "RealEstateAgent",
-            name: "Ashtalakshmi Real Estates",
-            founder: "Tulla Dananjaya Goud",
+            name: "Ashtalakshmi Infra Developers",
+            founder: "Tulla Dananjay Goud",
             areaServed: "Hyderabad",
-            telephone: cfg.phone,
+            address: cfg.address || undefined,
+            hasMap: cfg.address ? officeMap(cfg.address) : undefined,
+            telephone: officeNumbers(cfg).map((n) => "+91" + n),
             url: location.origin,
           },
     );
@@ -425,10 +430,8 @@ function Site() {
   const showVisit =
     path === "/" || path === "/about" || path.startsWith("/projects");
   function contact(wa: boolean, p?: Property) {
-    const num = String(wa ? cfg.whatsapp || "" : cfg.phone || "")
-      .replace(/\D/g, "")
-      .replace(/^91(?=\d{10}$)/, "");
-    if (!/^[6-9]\d{9}$/.test(num)) {
+    const num = wa ? indianMobile(cfg.whatsapp) : officeNumbers(cfg)[0];
+    if (!num) {
       warn(wa ? "WhatsApp" : te ? "ఫోన్" : "Call");
       return;
     }
@@ -436,7 +439,7 @@ function Site() {
       ? "నమస్కారం, " +
         (p ? p.title + " · " + p.location : project?.name || "ఆస్తుల") +
         " గురించి వివరాలు, సందర్శన సమయాలు తెలియజేయండి."
-      : "Hello Ashtalakshmi Real Estates, I am interested in " +
+      : "Hello Ashtalakshmi Infra Developers, I am interested in " +
         (p
           ? p.title + " in " + p.location
           : project
@@ -503,18 +506,21 @@ function Site() {
           <BookVisit project={project} />
         </div>
       )}
-      <button
-        aria-label="WhatsApp enquiry"
-        className="whatsapp icon"
-        onClick={() =>
-          contact(
-            true,
-            properties.find((p) => path.endsWith(p.id)),
-          )
-        }
-      >
-        <WhatsApp />
-      </button>
+      <div className="socialLinks">
+        <InstagramLink />
+        <button
+          aria-label="WhatsApp enquiry"
+          className="whatsapp"
+          onClick={() =>
+            contact(
+              true,
+              properties.find((p) => path.endsWith(p.id)),
+            )
+          }
+        >
+          <WhatsApp />
+        </button>
+      </div>
       {path !== "/" && !path.startsWith("/properties/") && (
         <div className="mobileBar">
           {showVisit ? <VisitActions project={project} /> : <Actions />}
@@ -542,8 +548,8 @@ function Site() {
           <Modal title={notice} close={() => warn("")}>
             <p>
               {te
-                ? "వ్యాపార నంబరు ఇంకా అందుబాటులో లేదు. తిరిగి కాల్ చేయమని కోరవచ్చు."
-                : "A business number hasn’t been added yet. You can request a callback here."}
+                ? "ఈ సేవ ప్రస్తుతం అందుబాటులో లేదు. తిరిగి కాల్ చేయమని కోరవచ్చు."
+                : notice + " is currently unavailable. You can request a callback here."}
             </p>
             <Enquiry
               service="Request Callback"

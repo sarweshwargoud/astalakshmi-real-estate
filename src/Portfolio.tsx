@@ -454,11 +454,11 @@ export function AboutIntro() {
     <section className="aboutCompany wrap block split">
       <Reveal>
         <div className="eyebrow">{t("Who we are", "మా గురించి")}</div>
-        <h2>{t("Ashtalakshmi Real Estates", "అష్టలక్ష్మి రియల్ ఎస్టేట్స్")}</h2>
+        <h2>{t("Ashtalakshmi Infra Developers", "అష్టలక్ష్మి ఇన్‌ఫ్రా డెవలపర్స్")}</h2>
         <p>
           {t(
-            "We help families and land buyers compare plots, independent houses and resale opportunities across Hyderabad. Our founder, Tulla Dananjaya Goud, works directly with buyers and owners to arrange visits and discuss the next steps.",
-            "హైదరాబాద్‌లో ప్లాట్లు, స్వతంత్ర ఇళ్లు, పునర్విక్రయ ఆస్తులను పోల్చడంలో సహాయపడతాం. మా వ్యవస్థాపకుడు తుళ్ల ధనంజయ గౌడ్ కొనుగోలుదారులు, యజమానులతో నేరుగా మాట్లాడి సందర్శనలు ఏర్పాటు చేస్తారు.",
+            "We help families and land buyers compare plots, independent houses and resale opportunities across Hyderabad. Our founder, Tulla Dananjay Goud, works directly with buyers and owners to arrange visits and discuss the next steps.",
+            "హైదరాబాద్‌లో ప్లాట్లు, స్వతంత్ర ఇళ్లు, పునర్విక్రయ ఆస్తులను పోల్చడంలో సహాయపడతాం. మా వ్యవస్థాపకుడు తుళ్ల ధనంజయ్ గౌడ్ కొనుగోలుదారులు, యజమానులతో నేరుగా మాట్లాడి సందర్శనలు ఏర్పాటు చేస్తారు.",
           )}
         </p>
         <p>

@@ -18,8 +18,8 @@ const routes = {
   lands: "Residential plots in Hyderabad",
   "completed-deals": "Completed deals",
   "loan-assistance": "Loan-assisted property deals Hyderabad",
-  about: "Tulla Dananjaya Goud Real Estate",
-  contact: "Contact Ashtalakshmi Real Estates",
+  about: "Tulla Dananjay Goud Real Estate",
+  contact: "Contact Ashtalakshmi Infra Developers",
   privacy: "Privacy policy",
   terms: "Terms and conditions",
 };
@@ -51,14 +51,14 @@ const esc = (s) =>
 for (const [path, name] of Object.entries(routes)) {
   const p = properties.find((x) => path === "properties/" + x.id),
     title = esc(
-      name + " | " + (settings.seoTitle || "Ashtalakshmi Real Estates"),
+      name + " | " + (settings.seoTitle || "Ashtalakshmi Infra Developers"),
     );
   const desc = esc(
     p?.data.description ||
       name +
         " · " +
         (settings.seoDescription ||
-          "Consult Tulla Dananjaya Goud for plots, homes and land across Hyderabad."),
+          "Consult Tulla Dananjay Goud for plots, homes and land across Hyderabad."),
   );
   const image =
     p?.data.images?.[0] ||

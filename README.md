@@ -1,4 +1,4 @@
-# Ashtalakshmi Real Estates
+# Ashtalakshmi Infra Developers
 
 The site runs locally with a persistent embedded PostgreSQL demo. It also has a Supabase adapter for production. The two databases are independent.
 
@@ -30,7 +30,8 @@ The local server creates `.demo/pg` on first use with the schema, ten listings a
 - Open Review queue, inspect a submission and choose Prepare listing. Check the description and images for personal information. Save as Draft first. The listing form copies selected property fields and photos. It excludes the seller's name, contact fields and internal notes. Publish in Properties after checking evidence and permissions. Set Available and Published, then optionally Featured. Clear Published before archiving or returning to Draft. Uploaded listing images live in public storage even for drafts. Keep unreviewed files in the private queue.
 - Add a completed deal separately. Link its property, record a month and public summary, then publish. Leave the price blank to hide it. Publishing a testimonial requires a genuine review and publication consent. Settings and published records are public. Never place private notes, identity or financial documents in those fields.
 - Record the booking advance once on the transaction. Enter subsequent payments in Payments. Received sale instalments reduce the balance. Received commission counts toward brokerage revenue. Owned resale profit deducts acquisition, development and selling expenses from the sale. Enter these costs once on the transaction. Expense payment entries document cash flow and do not deduct them again. The application does not process payments, approve loans or transfer ownership.
-- No outgoing notifications are sent. The owner checks the dashboard. Missing phone and WhatsApp numbers open a callback form. The business phone and WhatsApp settings expect Indian mobile numbers with an optional +91 prefix.
+- No outgoing notifications are sent. The owner checks the dashboard. The business mobile and WhatsApp fields accept Indian numbers with an optional +91 prefix. Call uses the primary mobile, then the alternate. If no eligible number is configured for the chosen action, the site opens a callback form.
+- Edit the office details and social links in Settings. Enter the full Instagram profile URL, including https://www.instagram.com/, to link directly to the account. Without a profile URL the Instagram link searches for the business name.
 
 ## Deploy on Vercel with Supabase
 

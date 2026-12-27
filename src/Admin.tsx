@@ -10,7 +10,7 @@ import {
   Tooltip,
 } from "recharts";
 import { LogOut, Plus, Download } from "lucide-react";
-import { api, useBusy, Modal } from "./shared";
+import { api, useBusy, Modal, WhatsApp } from "./shared";
 import { Upload, compress } from "./Forms";
 import { financials, rupees, type Row } from "./domain";
 import {
@@ -359,6 +359,7 @@ function Editor({
                 String(r.phone).replace(/\D/g, "").slice(-10)
               }
             >
+              <WhatsApp />
               WhatsApp
             </a>
           )}
@@ -428,7 +429,7 @@ export default function Admin() {
     gcTime: 0,
   });
   useEffect(() => {
-    document.title = "Owner workspace | Ashtalakshmi";
+    document.title = "Owner workspace | Ashtalakshmi Infra Developers";
     document.documentElement.lang = "en";
     const meta = document.createElement("meta");
     meta.name = "robots";
@@ -457,7 +458,7 @@ export default function Admin() {
         >
           <img width="58" src="/mark.svg" alt="" />
           <h3>Owner sign in</h3>
-          <p>Ashtalakshmi Real Estates</p>
+          <p>Ashtalakshmi Infra Developers</p>
           <label>
             Email
             <input required type="email" name="email" autoComplete="username" />
@@ -643,7 +644,7 @@ function LinkBrand() {
     <a href="/" className="logo">
       <img src="/mark.svg" alt="" />
       <span>
-        ASHTALAKSHMI<small>REAL ESTATES</small>
+        ASHTALAKSHMI{" "}<small>INFRA DEVELOPERS</small>
       </span>
     </a>
   );
