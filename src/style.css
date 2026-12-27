@@ -1,16 +1,16 @@
 @import "tailwindcss";
 :root {
-  --green: #043d27;
-  --em: #087346;
-  --leaf: #32aa68;
-  --mint: #a7edac;
-  --surface: #f6fbf6;
-  --wash: #e4f3e8;
-  --rule: #cde2d3;
+  --ink: #292624;
+  --accent: #84532f;
+  --trim: #bd8d5d;
+  --surface: #fffcf8;
+  --wash: #f6f0e7;
+  --rule: #e3d9cc;
+  --hero-overlay: linear-gradient(90deg, #fffcf8 0%, #fffcf8f7 21%, #fffcf8dc 38%, #fffcf800 68%);
   --serif: "Cormorant Garamond", Georgia, serif;
   --pad: 7%;
   font-family: "Manrope Variable", "Noto Sans Telugu Variable", sans-serif;
-  color: var(--green);
+  color: var(--ink);
   background: var(--surface);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
@@ -39,7 +39,7 @@ button:disabled {
   cursor: wait;
 }
 :focus-visible {
-  outline: 3px solid #24ad65;
+  outline: 3px solid #a16935;
   outline-offset: 3px;
 }
 svg {
@@ -98,7 +98,7 @@ nav > div > button,
 }
 .btn {
   gap: 12px;
-  background: var(--em);
+  background: var(--accent);
   color: white;
   font-weight: 700;
   font-size: 14px;
@@ -109,7 +109,7 @@ nav > div > button,
 }
 .btn:hover,
 .btn.line:hover {
-  background: var(--green);
+  background: var(--ink);
   color: white;
   transform: translateY(-2px);
 }
@@ -119,26 +119,19 @@ nav > div > button,
   width: 19px;
   height: 19px;
 }
-.btn.accent {
-  background: var(--mint);
-  color: #063a23;
-}
-.btn.accent:hover {
-  background: #c6f8c5;
-  color: var(--green);
-}
 .btn.ghost {
-  border: 1px solid #fffd;
-  background: #101b1626;
+  border: 1px solid #947555;
+  background: #fffdf8c9;
+  color: var(--ink);
 }
 .btn.ghost:hover,
 .slider .icon:hover {
   background: #fff;
-  color: var(--green);
+  color: var(--ink);
 }
 .btn.line {
-  border: 1px solid #b5bfb8;
-  color: var(--green);
+  border: 1px solid #c3b5a4;
+  color: var(--ink);
   background: none;
 }
 .icon {
@@ -147,7 +140,7 @@ nav > div > button,
   border-radius: 50%;
 }
 .icon:hover {
-  background: #85968d24;
+  background: #92602d15;
 }
 .icon svg {
   width: 22px;
@@ -160,11 +153,11 @@ nav > div > button,
   flex: none;
 }
 .textlink:hover {
-  color: var(--em);
+  color: var(--accent);
 }
 p {
   line-height: 1.75;
-  color: #456454;
+  color: #615a54;
 }
 h1,
 h2,
@@ -197,27 +190,26 @@ h3 {
   display: flex;
   align-items: center;
   gap: 14px;
-  color: var(--em);
+  color: var(--accent);
 }
-.hero .eyebrow:before,
-.dark .eyebrow:before { background: var(--mint); }
 .eyebrow:before {
   content: "";
   display: inline-block;
   width: 40px;
   height: 1px;
-  background: var(--leaf);
+  background: var(--trim);
 }
 header {
   position: fixed;
   top: 0;
   width: 100%;
   z-index: 40;
-  color: white;
+  color: var(--ink);
+  background: white;
   transition:
     background 0.35s,
     color 0.3s;
-  border-bottom: 1px solid #ffffff38;
+  border-bottom: 1px solid var(--rule);
 }
 .nav {
   width: min(91%, 1600px);
@@ -226,8 +218,7 @@ header {
   transition: height 0.3s;
 }
 .solid {
-  background: var(--green);
-  box-shadow: 0 2px 12px #142d2210;
+  box-shadow: 0 2px 12px #30261910;
 }
 .solid .nav {
   height: 76px;
@@ -254,7 +245,7 @@ header {
   font: 650 10px "Manrope Variable";
   letter-spacing: 0.37em;
   margin: 3px -3px 0 0;
-  color: var(--mint);
+  color: var(--accent);
 }
 nav {
   gap: clamp(16px, 2.1vw, 44px);
@@ -282,7 +273,7 @@ nav > div > button:after {
   width: 0;
   position: absolute;
   bottom: 0;
-  background: var(--mint);
+  background: var(--accent);
   transition: width 0.25s;
 }
 nav > div > a.active:after,
@@ -297,9 +288,9 @@ nav > div:hover > button:after {
   left: -18px;
   width: 235px;
   background: white;
-  color: var(--green);
+  color: var(--ink);
   padding: 9px;
-  box-shadow: 0 10px 40px #11292029;
+  box-shadow: 0 10px 40px #39271020;
   border-radius: 8px;
   z-index: 8;
   animation: enter 0.2s ease-out;
@@ -333,14 +324,14 @@ nav > div:hover > button:after {
   border-radius: 30px;
   right: 0;
   top: 0;
-  background: var(--mint);
-  color: var(--green);
+  background: var(--accent);
+  color: white;
   font-style: normal;
   font-size: 11px;
   min-width: 16px;
 }
 .language {
-  border-left: 1px solid #fff6;
+  border-left: 1px solid var(--rule);
   padding-left: 19px;
   margin-left: -6px;
   gap: 6px;
@@ -352,8 +343,8 @@ nav > div:hover > button:after {
 .hero {
   position: relative;
   height: clamp(680px, 84svh, 970px);
-  background: #10271f;
-  color: white;
+  background: var(--surface);
+  color: var(--ink);
   isolation: isolate;
   display: flex;
   align-items: center;
@@ -384,23 +375,12 @@ nav > div:hover > button:after {
 }
 .scene:after {
   content: "";
-  background:
-    linear-gradient(
-      90deg,
-      rgba(4, 23, 19, 0.83),
-      rgba(6, 26, 20, 0.56) 35%,
-      rgba(8, 23, 18, 0.02) 77%
-    ),
-    linear-gradient(#061912a8, transparent 33%, transparent 65%, #04180fb5);
+  background: var(--hero-overlay);
 }
 @keyframes drift {
   to {
     scale: 1.055;
   }
-}
-.hero .eyebrow,
-.dark .eyebrow {
-  color: var(--mint);
 }
 .hero .eyebrow {
   font-size: 12px;
@@ -412,7 +392,6 @@ nav > div:hover > button:after {
   font-weight: 500;
   line-height: 1.04;
   letter-spacing: -0.043em;
-  text-shadow: 0 2px 18px #0003;
   text-wrap: initial;
 }
 .hero h1 > span {
@@ -420,7 +399,7 @@ nav > div:hover > button:after {
 }
 .hero h1 > span + span {
   font-style: italic;
-  color: #b6f5bc;
+  color: var(--accent);
 }
 .hero h1 > span > span {
   display: inline-block;
@@ -429,10 +408,9 @@ nav > div:hover > button:after {
 .heroBody p {
   font-size: clamp(15px, 1.16vw, 19px);
   line-height: 1.7;
-  color: #fffffff2;
+  color: #403b36;
   max-width: 36em;
   margin: 24px 0 30px;
-  text-shadow: 0 1px 10px #0005;
 }
 .hero .btn {
   min-height: 53px;
@@ -476,17 +454,17 @@ nav > div:hover > button:after {
 }
 .slider div {
   width: 82px;
-  background: #fff6;
+  background: var(--rule);
   height: 1px;
 }
 .slider b {
   display: block;
   height: 2px;
-  background: var(--mint);
+  background: var(--accent);
   transition: width 0.4s;
 }
 .slider .icon {
-  border: 1px solid #fffa;
+  border: 1px solid #9b805b99;
 }
 .slider button:first-of-type {
   margin-left: 12px;
@@ -494,7 +472,7 @@ nav > div:hover > button:after {
 .finder {
   position: relative;
   z-index: 6;
-  box-shadow: 0 12px 40px #16372312;
+  box-shadow: 0 12px 40px #35281a12;
   background: white;
   border-radius: 0 12px 12px 12px;
 }
@@ -518,14 +496,14 @@ nav > div:hover > button:after {
 .tabs button {
   position: relative;
   padding: 17px 2px;
-  color: #59655f;
+  color: #655b51;
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
 .tabs button.active,
 .tabs button:hover {
-  color: var(--green);
+  color: var(--ink);
 }
 .tabs button.active:after {
   content: "";
@@ -534,7 +512,7 @@ nav > div:hover > button:after {
   left: 0;
   width: 100%;
   height: 3px;
-  background: var(--em);
+  background: var(--accent);
 }
 .filters {
   display: grid;
@@ -561,7 +539,7 @@ nav > div:hover > button:after {
   text-align: left;
 }
 .filter > button > svg:first-child {
-  color: var(--em);
+  color: var(--accent);
   width: 22px;
   height: 22px;
 }
@@ -574,7 +552,7 @@ nav > div:hover > button:after {
 }
 .filter > button span span {
   font-size: 13px;
-  color: #526b5a;
+  color: #685e55;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -601,18 +579,18 @@ nav > div:hover > button:after {
   min-height: 56px;
   font-size: 15px;
   padding-inline: 34px;
-  background: var(--em);
+  background: var(--accent);
 }
 .whatsapp {
-  background: #20af60;
-  color: white;
+  background: white;
+  color: var(--accent);
   position: fixed;
   bottom: 29px;
   right: 2%;
   z-index: 18;
   width: 55px;
   height: 55px;
-  box-shadow: 0 4px 14px #0b362934;
+  box-shadow: 0 4px 14px #3a271834;
   border: 2px solid white;
 }
 .whatsapp svg {
@@ -620,7 +598,7 @@ nav > div:hover > button:after {
   height: 31px;
 }
 .whatsapp:hover {
-  background: #188749;
+  background: var(--wash);
   transform: translateY(-3px);
 }
 .block,
@@ -635,7 +613,7 @@ nav > div:hover > button:after {
   margin-bottom: 36px;
 }
 .end > .textlink {
-  border-bottom: 1px solid var(--leaf);
+  border-bottom: 1px solid var(--trim);
   padding-bottom: 6px;
 }
 .cards,
@@ -675,7 +653,7 @@ nav > div:hover > button:after {
   pointer-events: none;
 }
 .flags span {
-  background: var(--green);
+  background: var(--ink);
   color: white;
   font-size: 11px;
   font-weight: 700;
@@ -684,7 +662,7 @@ nav > div:hover > button:after {
 }
 .flags span + span {
   background: var(--surface);
-  color: var(--green);
+  color: var(--ink);
 }
 .save {
   background: white;
@@ -696,8 +674,8 @@ nav > div:hover > button:after {
 }
 .save.on,
 .save:hover {
-  background: #e0f5e6;
-  color: var(--em);
+  background: var(--wash);
+  color: var(--accent);
   transform: scale(1.06);
 }
 .save svg {
@@ -709,7 +687,7 @@ nav > div:hover > button:after {
 }
 .cards .inline,
 .facts {
-  color: #486554;
+  color: #635b53;
   font-size: 13px;
   font-weight: 550;
 }
@@ -751,7 +729,7 @@ nav > div:hover > button:after {
   width: 42px;
   height: 42px;
   stroke-width: 1.2;
-  color: var(--em);
+  color: var(--accent);
   margin-bottom: 12px;
   transition: 0.35s;
 }
@@ -761,14 +739,14 @@ nav > div:hover > button:after {
 .services svg + svg {
   float: right;
 }
-.dark,
+.tinted,
 footer {
-  background: var(--green);
-  color: white;
+  background: var(--wash);
+  color: var(--ink);
 }
-.dark p,
+.tinted p,
 footer p {
-  color: #d3ebd9;
+  color: #564e46;
 }
 .split {
   display: grid;
@@ -779,8 +757,8 @@ footer p {
 .portrait {
   aspect-ratio: 0.88;
   overflow: hidden;
-  border-bottom: 3px solid var(--mint);
-  background: #0b231d;
+  border-bottom: 3px solid var(--accent);
+  background: #211d1a;
   position: relative;
 }
 .portrait img {
@@ -793,7 +771,7 @@ footer p {
 .portrait:after {
   position: absolute;
   inset: 16px;
-  border: 1px solid #a2eba477;
+  border: 1px solid #e6c09888;
   content: "";
 }
 .founder h2 {
@@ -801,7 +779,7 @@ footer p {
   margin-block: 22px;
 }
 .founder h3 {
-  color: var(--mint);
+  color: var(--accent);
   margin: 25px 0 6px;
 }
 .founder .buttons {
@@ -829,7 +807,7 @@ footer p {
 .regions a div {
   position: absolute;
   inset: auto 0 0;
-  background: linear-gradient(transparent, #041e19ee);
+  background: linear-gradient(transparent, #251b12ef);
   padding: 65px 24px 26px;
   font-size: 13px;
 }
@@ -853,7 +831,7 @@ footer p {
   border-bottom: 1px solid var(--rule);
 }
 .journey li::marker {
-  color: var(--em);
+  color: var(--accent);
 }
 footer {
   padding: 70px 0 30px;
@@ -863,25 +841,25 @@ footer {
   grid-template-columns: 1.6fr repeat(4, 1fr);
   gap: 30px;
   padding: 46px 0;
-  border-top: 1px solid #fff3;
+  border-top: 1px solid var(--rule);
   font-size: 13px;
 }
 .footerGrid a:not(.logo),
 .footerGrid p {
   display: block;
   margin-top: 11px;
-  color: #d3ebd9;
+  color: #564e46;
 }
 .footerGrid a:hover {
-  color: var(--mint);
+  color: var(--accent);
 }
 .footerGrid b {
-  color: var(--mint);
+  color: var(--accent);
   font-size: 15px;
 }
 .copyright {
   font-size: 12px;
-  border-top: 1px solid #fff3;
+  border-top: 1px solid var(--rule);
   padding-top: 24px;
   margin-top: 24px;
   flex-wrap: wrap;
@@ -921,7 +899,7 @@ footer {
   border-radius: 10px;
 }
 .pin {
-  background: var(--green);
+  background: var(--ink);
   color: white;
   text-align: center;
   border-radius: 6px;
@@ -960,7 +938,7 @@ td {
 }
 .loading {
   min-height: 78vh;
-  background: linear-gradient(110deg, #e2f1e6 20%, var(--surface) 40%, #e2f1e6 60%);
+  background: linear-gradient(110deg, #efe9e1 20%, var(--surface) 40%, #efe9e1 60%);
   background-size: 300%;
   animation: pulse 1.4s infinite;
 }
@@ -979,7 +957,7 @@ td {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: #031c18a8;
+  background: #20191199;
 }
 .modal {
   position: fixed;
@@ -1012,8 +990,8 @@ td {
 .success {
   font-size: 13px;
   padding: 12px;
-  background: #def2e3;
-  color: #185332;
+  background: #f5ead9;
+  color: #67411b;
   border-radius: 5px;
   margin: 12px 0;
 }
@@ -1022,8 +1000,8 @@ td {
   color: #982e1c;
 }
 .success {
-  background: #cef2d7;
-  color: var(--green);
+  background: #e9edf6;
+  color: var(--ink);
   padding: 24px;
 }
 label {
@@ -1036,9 +1014,9 @@ select,
 textarea {
   display: block;
   width: 100%;
-  border: 1px solid #ccd3cc;
+  border: 1px solid #d9cfc3;
   background: white;
-  color: var(--green);
+  color: var(--ink);
   border-radius: 6px;
   font:
     500 15px "Manrope Variable",
@@ -1052,7 +1030,7 @@ label textarea {
   margin-top: 6px;
 }
 input {
-  accent-color: var(--em);
+  accent-color: var(--accent);
 }
 input[type="checkbox"] {
   width: 18px;
@@ -1149,7 +1127,7 @@ textarea {
     position: fixed;
     inset: 75px 0 0;
     flex-direction: column;
-    background: var(--green);
+    background: white;
     height: calc(100dvh - 75px);
     padding: 6vw;
     align-items: flex-start;
@@ -1165,13 +1143,13 @@ textarea {
   .expanded .dropdown {
     position: static;
     background: transparent;
-    color: white;
+    color: var(--ink);
     box-shadow: none;
     width: auto;
     font: 500 15px "Manrope Variable";
   }
   .expanded .dropdown a:hover {
-    background: var(--em);
+    background: var(--wash);
   }
   .nav {
     height: 75px;
@@ -1201,11 +1179,6 @@ textarea {
   }
   .scene img {
     object-position: 62% center;
-  }
-  .scene:after {
-    background:
-      linear-gradient(90deg, #071e19d9, #0b1c1552),
-      linear-gradient(#07181077, transparent, #081a1380);
   }
   .filters {
     grid-template-columns: 1fr 1fr;
@@ -1360,11 +1333,6 @@ textarea {
   }
   .scene img {
     object-position: 69% center;
-  }
-  .scene:after {
-    background:
-      linear-gradient(90deg, #021e19bc, #061c1438),
-      linear-gradient(#05181294, transparent, #081a1370);
   }
   .finder .tabs {
     width: 100%;

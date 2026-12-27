@@ -137,7 +137,7 @@ export function Actions({ p }: { p?: Property }) {
         <WhatsApp />
         WhatsApp
       </button>
-      <button className="btn accent" onClick={() => ask("Request Callback", p)}>
+      <button className="btn" onClick={() => ask("Request Callback", p)}>
         {t("Enquire", "విచారించండి")}
       </button>
     </>

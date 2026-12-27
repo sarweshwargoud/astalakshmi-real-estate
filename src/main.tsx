@@ -184,7 +184,7 @@ function Header() {
               </div>
             );
           })}
-          <Link className="btn accent mobile" to="/sell">
+          <Link className="btn mobile" to="/sell">
             {t("List Your Property")}
           </Link>
         </nav>
@@ -202,7 +202,7 @@ function Header() {
             {te ? "తెలుగు" : "EN"}
             <ChevronDown size={13} />
           </button>
-          <Link className="btn accent" to="/sell">
+          <Link className="btn" to="/sell">
             {t("List Your Property")}
             <ArrowUpRight />
           </Link>
@@ -230,7 +230,7 @@ function Footer() {
               "మీ తదుపరి ఆస్తిని కలిసి వెతుకుదాం.",
             )}
           </h2>
-          <Link className="btn accent" to="/contact">
+          <Link className="btn" to="/contact">
             {t("Contact Us")} <ArrowUpRight />
           </Link>
         </div>

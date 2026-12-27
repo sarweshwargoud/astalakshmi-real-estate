@@ -38,7 +38,7 @@ export function BookVisit({ project }: { project?: Project }) {
     [open, set] = useState(false);
   return (
     <>
-      <button className="btn accent bookVisit" onClick={() => set(true)}>
+      <button className="btn bookVisit" onClick={() => set(true)}>
         <CalendarDays />
         {t("Book Site Visit", "సందర్శన కోరండి")}
       </button>
@@ -311,7 +311,7 @@ function Detail({ project: p }: { project: Project }) {
         </div>
       </section>
       <Faq project={p} />
-      <section className="dark">
+      <section className="tinted">
         <div className="wrap block row flex-wrap">
           <div>
             <div className="eyebrow">{p.name}</div>

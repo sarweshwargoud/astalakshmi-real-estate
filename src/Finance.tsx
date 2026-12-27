@@ -88,14 +88,14 @@ export default function Finance() {
             </div>
           ))}
         </div>
-        <div className="dark chart">
+        <div className="tinted chart">
           <div className="ring">
             <ResponsiveContainer width="100%" height={232}>
               <PieChart>
                 <Pie
                   data={[
-                    { v: loan, fill: "var(--mint)" },
-                    { v: interest || 0, fill: "#31b184" },
+                    { v: loan, fill: "var(--accent)" },
+                    { v: interest || 0, fill: "#526c93" },
                   ]}
                   dataKey="v"
                   innerRadius={89}

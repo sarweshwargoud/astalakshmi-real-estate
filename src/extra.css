@@ -22,7 +22,7 @@
   border-radius: 12px;
   position: relative;
   overflow: hidden;
-  background: var(--green);
+  background: var(--ink);
 }
 .gallery img {
   width: 100%;
@@ -37,7 +37,7 @@
   height: 100dvh;
   max-height: 100dvh;
   color: white;
-  background: #081b15;
+  background: #231e1a;
   border-radius: 0;
 }
 .large img {
@@ -54,7 +54,7 @@
   bottom: 15px;
   right: 15px;
   color: white;
-  background: #033b24d4;
+  background: #33291ed9;
   border-radius: 40px;
 }
 dl {
@@ -70,7 +70,7 @@ dl > div {
 }
 dt {
   font-size: 13px;
-  color: #69746b;
+  color: #68615a;
   margin-bottom: 6px;
 }
 dd {
@@ -107,14 +107,14 @@ dd {
   font-size: 28px;
 }
 .chart .row {
-  border-bottom: 1px solid #fff3;
+  border-bottom: 1px solid var(--rule);
   padding: 14px 0;
 }
 .chart .row:nth-child(2) {
-  color: var(--mint);
+  color: var(--accent);
 }
 .chart .row:nth-child(3) {
-  color: #77deb2;
+  color: #485c7a;
 }
 .chart p {
   margin: 18px 0;

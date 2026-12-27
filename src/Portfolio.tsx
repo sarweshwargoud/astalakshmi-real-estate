@@ -305,7 +305,7 @@ export function ProjectHero() {
               )}
             </p>
             <div className="buttons">
-              <a className="btn accent" href="#projects">
+              <a className="btn" href="#projects">
                 {t("View Projects", "ప్రాజెక్టులు చూడండి")} <ArrowRight />
               </a>
               <a

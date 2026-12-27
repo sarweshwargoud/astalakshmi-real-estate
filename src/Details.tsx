@@ -171,7 +171,7 @@ export default function Details() {
               "ధర, లభ్యత నిర్ధారించుకోవాలి.",
             )}
           </p>
-          <button className="btn accent" onClick={() => ask("Schedule Visit", p)}>
+          <button className="btn" onClick={() => ask("Schedule Visit", p)}>
             {t("Schedule Visit")}
           </button>
           <button className="btn" onClick={() => ask("Request Callback", p)}>

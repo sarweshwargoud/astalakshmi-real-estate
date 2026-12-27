@@ -17,7 +17,7 @@ import { regions, type Row, price } from "./domain";
 export function Founder() {
   const { t, cfg, ask, contact } = useSite();
   return (
-    <section className="dark">
+    <section className="tinted">
       <div className="wrap split founder">
         <Reveal className="portrait">
           <img
@@ -53,7 +53,7 @@ export function Founder() {
             · Astalakshmi Real Estates
           </p>
           <div className="buttons">
-            <button className="btn accent" onClick={() => contact(false)}>
+            <button className="btn" onClick={() => contact(false)}>
               {t("Speak with the Founder", "వ్యవస్థాపకుడితో మాట్లాడండి")}
             </button>
             <button
@@ -451,7 +451,7 @@ export default function Home() {
           ))}
         </div>
       </section>
-      <section className="dark">
+      <section className="tinted">
         <div className="wrap block split">
           <div>
             <div className="eyebrow">{t("Loan Assistance")}</div>
@@ -469,7 +469,7 @@ export default function Home() {
                 "మీ అర్హత, అవసరాలకు అనుగుణంగా రుణ అవకాశాలు తెలుసుకోండి.",
               )}
             </p>
-            <Link className="btn accent mt-6" to="/loan-assistance">
+            <Link className="btn mt-6" to="/loan-assistance">
               {t("Estimate your EMI", "వాయిదా లెక్కించండి")}
               <ArrowRight />
             </Link>

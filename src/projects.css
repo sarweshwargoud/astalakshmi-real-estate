@@ -1,9 +1,6 @@
-header.mast {
-  background: var(--green);
-}
 .compareLink {
   margin: 30px auto 0;
-  border-bottom: 1px solid var(--leaf);
+  border-bottom: 1px solid var(--trim);
   padding-bottom: 5px;
 }
 .comparePlans table {
@@ -21,11 +18,11 @@ header.mast {
   width: 21%;
 }
 .comparePlans thead th {
-  background: var(--green);
-  color: white;
+  background: var(--wash);
+  color: var(--ink);
 }
 .comparePlans thead th a {
-  color: var(--mint);
+  color: var(--accent);
 }
 @media (max-width: 640px) {
   .comparePlans {
@@ -56,7 +53,7 @@ header.mast {
   height: clamp(570px, calc(100svh - 226px), 920px);
   min-height: 0;
   padding: 0 0 45px;
-  background: var(--green);
+  background: var(--surface);
 }
 .projectScene,
 .projectScene:after,
@@ -69,7 +66,7 @@ header.mast {
 .projectScene {
   z-index: -1;
   overflow: hidden;
-  background: var(--green);
+  background: var(--surface);
 }
 .projectScene img {
   opacity: 0;
@@ -86,25 +83,10 @@ header.mast {
 }
 .projectScene img:nth-child(n + 2) {
   object-position: 60% 48%;
-  filter: saturate(0.72);
 }
 .projectScene:after {
   content: "";
-  background:
-    linear-gradient(
-      90deg,
-      #002f1cf7 0%,
-      #003923e6 22%,
-      #014126bb 40%,
-      #00391608 71%
-    ),
-    linear-gradient(
-      0deg,
-      #002815e3,
-      transparent 32%,
-      transparent 86%,
-      #0336221c
-    );
+  background: var(--hero-overlay);
 }
 .projectHero.hero h1 {
   font-size: clamp(68px, 6.2vw, 112px);
@@ -147,18 +129,18 @@ header.mast {
   font-weight: 650;
 }
 .projectPager .icon {
-  border: 1px solid #fffa;
+  border: 1px solid #9b805b99;
   backdrop-filter: blur(6px);
 }
 .projectPager .icon:hover {
   background: white;
-  color: var(--green);
+  color: var(--ink);
 }
 .projectPager span:first-of-type {
   margin-left: 14px;
 }
 .projectPager span:last-of-type {
-  color: #ffffffbf;
+  color: #64594f;
 }
 .progressRail {
   gap: 4px;
@@ -174,14 +156,14 @@ header.mast {
   content: "";
   width: 100%;
   height: 2px;
-  background: #fff5;
+  background: #ae957a77;
   position: absolute;
   left: 0;
   top: 50%;
 }
 .progressRail .current,
 .progressRail .filling {
-  background: var(--mint);
+  background: var(--accent);
   transform-origin: left;
 }
 .progressRail .filling {
@@ -202,17 +184,18 @@ header.mast {
   width: 15px;
 }
 .layoutPeek {
-  background: #003b25ed;
-  color: white;
+  background: #fffdf8f5;
+  color: var(--ink);
+  box-shadow: 0 5px 24px #2c1d111c;
   padding: 9px 17px 9px 9px;
-  border: 1px solid #fff6;
+  border: 1px solid var(--rule);
   border-radius: 9px;
   gap: 17px;
   backdrop-filter: blur(13px);
   text-align: left;
 }
 .layoutPeek:hover {
-  background: var(--green);
+  background: white;
   transform: translateY(-3px);
 }
 .layoutPeek img {
@@ -227,7 +210,7 @@ header.mast {
   font: 600 25px/1.16 var(--serif);
 }
 .layoutPeek small {
-  color: var(--mint);
+  color: var(--accent);
   font-size: 12px;
 }
 .layoutPeek svg {
@@ -235,9 +218,9 @@ header.mast {
   margin-left: 13px;
 }
 .projectFigures {
-  background: #055133;
-  color: white;
-  border-top: 1px solid #a7eaae40;
+  background: var(--wash);
+  color: var(--ink);
+  border-top: 1px solid var(--rule);
 }
 .projectFigures .wrap {
   max-width: 1100px;
@@ -255,12 +238,12 @@ header.mast {
   width: 1px;
   top: 16%;
   bottom: 10%;
-  background: #b6f5bc52;
+  background: #d6c5b0;
 }
 .projectFigures span {
   display: block;
   font: 500 clamp(40px, 3.45vw, 68px)/1 var(--serif);
-  color: var(--mint);
+  color: var(--accent);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .projectFigures b {
@@ -270,7 +253,7 @@ header.mast {
   letter-spacing: 0.18em;
   font-size: 10.5px;
   font-weight: 600;
-  color: #ecfff0;
+  color: #524638;
 }
 .portfolio {
   padding-block: clamp(58px, 6.3vw, 120px);
@@ -297,7 +280,7 @@ header.mast {
   margin: 23px auto 0;
   width: 62px;
   height: 2px;
-  background: var(--mint);
+  background: var(--accent);
 }
 .sectionIntro p {
   max-width: 580px;
@@ -340,7 +323,7 @@ header.mast {
 .development:after,
 .projectBanner:before {
   content: "";
-  background: linear-gradient(0deg, #022e1b 0%, #013921c4 36%, transparent 79%);
+  background: linear-gradient(0deg, #211a12 0%, #271d13bf 36%, transparent 79%);
   z-index: -1;
 }
 .development .developer {
@@ -348,12 +331,12 @@ header.mast {
   left: 26px;
   top: 25px;
   font-weight: 650;
-  color: white;
+  color: var(--ink);
   padding: 8px 14px;
   font-size: 12px;
   border-radius: 4px;
   letter-spacing: 0.02em;
-  background: #045832f2;
+  background: #fffaf1f5;
 }
 .development h3 {
   font-size: clamp(42px, 4.3vw, 80px);
@@ -368,7 +351,7 @@ header.mast {
   margin-top: 20px;
   width: fit-content;
   gap: 14px;
-  color: var(--mint);
+  color: #ffe0b6;
   font-size: 14px;
   font-weight: 750;
 }
@@ -399,8 +382,12 @@ header.mast {
   min-height: clamp(490px, 72svh, 870px);
   padding: 60px 0;
 }
+.projectBanner .btn.ghost {
+  background: white;
+  border-color: white;
+}
 .projectBanner:before {
-  background: linear-gradient(#022f1bb8, #003a20cc);
+  background: linear-gradient(#231a135c, #211811ad);
 }
 .projectBanner > img {
   object-position: 50% 33%;
@@ -427,7 +414,7 @@ header.mast {
 .aboutBanner {
   padding: clamp(58px, 7vw, 132px) 0;
   background:
-    linear-gradient(#053d25f5, #03512cf0),
+    linear-gradient(#fffaf3ee, #faf3e7e6),
     url("/projects/botanica-streets.webp") center/cover;
 }
 .aboutBanner h1 {
@@ -469,14 +456,14 @@ header.mast {
   position: absolute;
   bottom: 16px;
   right: 16px;
-  background: var(--green);
+  background: var(--ink);
   color: white;
 }
 .planStatus {
   display: flex;
   gap: 14px;
   background: var(--wash);
-  border-left: 2px solid var(--leaf);
+  border-left: 2px solid var(--trim);
   padding: 18px;
   margin-bottom: 26px;
 }
@@ -502,7 +489,7 @@ header.mast {
   width: 32px;
   height: 32px;
   stroke-width: 1.35;
-  color: var(--em);
+  color: var(--accent);
 }
 .galleryTabs {
   margin: -30px auto 28px;
@@ -524,7 +511,7 @@ header.mast {
   position: absolute;
   inset: auto 0 0;
   color: white;
-  background: linear-gradient(transparent, #061d18ed);
+  background: linear-gradient(transparent, #271e16ed);
   padding: 55px 18px 18px;
   justify-content: space-between;
   text-align: left;
@@ -563,7 +550,7 @@ header.mast {
   height: 100dvh;
   max-height: 100dvh;
   padding: 22px 4vw;
-  background: #071f1a;
+  background: #231f1b;
   color: white;
   overflow: hidden;
   border-radius: 0;
@@ -581,7 +568,7 @@ header.mast {
   overscroll-behavior: contain;
   user-select: none;
   cursor: grab;
-  background: #0f2c25;
+  background: #312920;
 }
 .planViewer:active {
   cursor: grabbing;
@@ -610,7 +597,7 @@ header.mast {
 .floatingVisit .btn {
   min-height: 44px;
   font-size: 13px;
-  box-shadow: 0 4px 18px #031c1929;
+  box-shadow: 0 4px 18px #301f102b;
   padding: 0 16px;
   border-radius: 30px;
 }
@@ -690,11 +677,6 @@ header.mast {
   .projectHero .heroBody p {
     max-width: 80%;
   }
-  .projectScene:after {
-    background:
-      linear-gradient(90deg, #002f1cf3, #02372388 65%, #022d1910),
-      linear-gradient(0deg, #002916df, transparent 48%);
-  }
 }
 @media (max-width: 740px) {
   .projectFigures .wrap {
@@ -743,11 +725,6 @@ header.mast {
   }
   .projectScene img {
     object-position: 70% 40%;
-  }
-  .projectScene:after {
-    background:
-      linear-gradient(90deg, #003620e6, #00352155),
-      linear-gradient(0deg, #002714f0, transparent 60%, #003c1c36);
   }
   .projectDeck {
     align-items: flex-start;
@@ -874,7 +851,7 @@ header.mast {
   padding: 7px;
   background: #fff;
   border-radius: 3px;
-  box-shadow: 0 16px 58px #00160d55;
+  box-shadow: 0 16px 58px #31211240;
   transition:
     opacity 0.65s ease,
     transform 0.85s cubic-bezier(0.18, 0.76, 0.26, 1);
@@ -886,14 +863,14 @@ header.mast {
   transition-delay: 0.13s;
 }
 .projectScene img:nth-child(n + 2) {
-  filter: blur(9px) saturate(0.55) brightness(0.66);
+  filter: blur(10px) saturate(0.45);
   scale: 1.1;
 }
 .projectScene img.show:nth-child(n + 2) {
   scale: 1.16;
 }
 .projectHero.isPlan .layoutPeek {
-  border-color: #a2eba499;
+  border-color: var(--rule);
 }
 .projectHero.isPlan .layoutPeek img {
   object-fit: contain;
@@ -908,28 +885,11 @@ header.mast {
   z-index: 1;
 }
 .printStage:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
 }
 .printStage:hover img.front {
   transform: rotate(0) scale(1.02);
   transition-delay: 0s;
-}
-.projectScene:after {
-  background:
-    linear-gradient(
-      90deg,
-      #002f1cf7 0%,
-      #003923e6 25%,
-      #024327b8 41%,
-      #00391608 68%
-    ),
-    linear-gradient(
-      0deg,
-      #002815e3,
-      transparent 32%,
-      transparent 86%,
-      #0336221c
-    );
 }
 .projectPager button[aria-label="Pause slideshow"] svg {
   fill: currentColor;
@@ -952,6 +912,9 @@ header.mast {
   }
 }
 @media (max-width: 920px) {
+  .projectHero {
+    --hero-overlay: linear-gradient(90deg, #fffcf8 0%, #fffcf8eb 40%, #fffcf819 87%);
+  }
   .printStage {
     right: 4%;
     width: 39%;
@@ -963,13 +926,12 @@ header.mast {
   .projectHero.hero h1 {
     font-size: clamp(39px, 6.4vw, 60px);
   }
-  .projectScene:after {
-    background:
-      linear-gradient(90deg, #002f1cf3, #02372399 65%, #022d1922),
-      linear-gradient(0deg, #002916df, transparent 48%);
-  }
 }
 @media (max-width: 740px) {
+  .projectHero {
+    --hero-overlay: linear-gradient(90deg, #fffcf8f7, #fffcf8cd 57%, #fffcf866),
+      linear-gradient(0deg, #fffcf8 0%, #fffcf887 31%, transparent 90%);
+  }
   .projectHero.hero h1 {
     font-size: clamp(36px, 11.1vw, 62px);
   }
@@ -1017,16 +979,6 @@ header.mast {
   }
   .projectFigures .wrap {
     width: 100%;
-  }
-  .projectScene:after {
-    background:
-      linear-gradient(90deg, #003620e6, #00352155),
-      linear-gradient(0deg, #002714f0, transparent 65%, #003c1c36);
-  }
-  .isPlan .projectScene:after {
-    background:
-      linear-gradient(90deg, #002d1df0, #023a2380),
-      linear-gradient(0deg, #002714f0, transparent 63%);
   }
 }
 @media (max-width: 1180px) and (min-width: 1121px) {

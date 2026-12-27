@@ -4,8 +4,9 @@
   min-height: 100vh;
 }
 .admin aside {
-  background: var(--green);
-  color: white;
+  background: var(--wash);
+  color: var(--ink);
+  border-right: 1px solid var(--rule);
   padding: 22px 14px;
   display: flex;
   flex-direction: column;
@@ -22,7 +23,8 @@
 }
 .admin aside button:hover,
 .admin aside .selected {
-  background: var(--em);
+  background: white;
+  color: var(--accent);
 }
 .admin .logo {
   margin: 0 auto 20px;
@@ -38,7 +40,7 @@
   font-size: 44px;
 }
 .signin {
-  background: var(--green);
+  background: var(--wash);
   display: grid;
   place-content: center;
   min-height: 100svh;
@@ -48,7 +50,7 @@
 }
 .signin img {
   padding: 8px;
-  background: var(--green);
+  background: var(--wash);
   border-radius: 10px;
 }
 .signin label {
@@ -105,7 +107,7 @@
   overflow-wrap: anywhere;
 }
 .kanban button:hover {
-  border-color: var(--green);
+  border-color: var(--ink);
 }
 @media (max-width: 850px) {
   .admin {

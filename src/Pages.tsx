@@ -15,7 +15,7 @@ export default function Pages() {
   if (pathname === "/about")
     return (
       <main className="projectIndex aboutPage">
-        <div className="dark aboutBanner">
+        <div className="tinted aboutBanner">
           <div className="wrap">
             <div className="eyebrow">{t("About")}</div>
             <h1>

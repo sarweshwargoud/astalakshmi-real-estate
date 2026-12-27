@@ -80,7 +80,7 @@ function Overview({ d }: { d: Row }) {
             <XAxis type="number" allowDecimals={false} />
             <YAxis dataKey="name" type="category" width={125} fontSize={12} />
             <Tooltip />
-            <Bar dataKey="leads" fill="var(--em)" />
+            <Bar dataKey="leads" fill="var(--accent)" />
           </BarChart>
         </ResponsiveContainer>
       </div>
