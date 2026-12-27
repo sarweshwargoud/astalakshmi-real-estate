@@ -273,6 +273,26 @@ try {
     );
     if (path === "/") {
       await shot("mobile");
+      for (const slide of [2, 3]) {
+        await btn("Slide " + slide).click();
+        const readable = await page.locator(".projectHero").evaluate((hero) => {
+          const intro = hero.querySelector(".heroBody");
+          const preview = hero.querySelector(".layoutPeek");
+          return (
+            [...intro.querySelectorAll("h1, p, .eyebrow")].every(
+              (el) => getComputedStyle(el).opacity === "1",
+            ) &&
+            intro.getBoundingClientRect().bottom <= preview.getBoundingClientRect().top &&
+            !hero.querySelector(".printStage").getClientRects().length
+          );
+        });
+        assert.ok(readable, "Mobile introduction obscured on slide " + slide);
+      }
+      assert.equal(
+        await page.locator(".homeActions").evaluate((el) => getComputedStyle(el).position),
+        "static",
+      );
+      await btn("Slide 1").click();
       await btn("English / తెలుగు").click();
       await page
         .getByText("సేవలు", { exact: true })

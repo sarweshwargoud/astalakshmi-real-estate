@@ -134,12 +134,13 @@ export function Viewer({
 function Counter({ number }: { number: number }) {
   const reduced = useReducedMotion(),
     ref = useRef<HTMLSpanElement>(null),
-    inView = useInView(ref, { once: true });
+    inView = useInView(ref, { once: true, amount: 0.8 });
   useEffect(() => {
     if (!inView || reduced) return;
     const control = animate(0, number, {
-      duration: 1.15,
-      ease: [0.23, 1, 0.35, 1],
+      delay: 0.2,
+      duration: 4,
+      ease: [0.32, 0.25, 0.55, 0.95],
       onUpdate: (v) => {
         if (ref.current) ref.current.textContent = fmt(Math.floor(v));
       },
@@ -149,7 +150,7 @@ function Counter({ number }: { number: number }) {
     });
     return () => control.stop();
   }, [inView, reduced, number]);
-  return <span ref={ref}>{fmt(number)}</span>;
+  return <span ref={ref}>{reduced ? fmt(number) : "0"}</span>;
 }
 export function Figures({ project }: { project?: Project }) {
   const { t } = useSite();
@@ -180,8 +181,8 @@ export function Figures({ project }: { project?: Project }) {
   return (
     <section className="projectFigures">
       <div className="wrap">
-        {figures.map(([n, label]) => (
-          <div key={label}>
+        {figures.map(([n, label], index) => (
+          <div key={index}>
             <Counter number={n} />
             <b>{label}</b>
           </div>
@@ -297,12 +298,20 @@ export function ProjectHero() {
             transition={{ duration: 0.6, delay: 0.36 }}
           >
             <p>
-              {t(
-                cfg.intro ||
-                  "Explore SV Botanica and Hyde Park in Kongara Kalan. Compare layouts, check plot sizes and plan a visit with our local consultant.",
-                cfg.introTe ||
-                  "కొంగర కలాన్‌లో ఎస్‌వీ బొటానికా, హైడ్ పార్క్ లేఅవుట్లు, ప్లాట్ల కొలతలు పోల్చండి. మా సలహాదారుతో స్థల సందర్శన ఏర్పాటు చేసుకోండి.",
-              )}
+              <span className="wideIntro">
+                {t(
+                  cfg.intro ||
+                    "Explore SV Botanica and Hyde Park in Kongara Kalan. Compare layouts, check plot sizes and plan a visit with our local consultant.",
+                  cfg.introTe ||
+                    "కొంగర కలాన్‌లో ఎస్‌వీ బొటానికా, హైడ్ పార్క్ లేఅవుట్లు, ప్లాట్ల కొలతలు పోల్చండి. మా సలహాదారుతో స్థల సందర్శన ఏర్పాటు చేసుకోండి.",
+                )}
+              </span>
+              <span className="compactIntro">
+                {t(
+                  cfg.intro || "Compare plots and layouts at SV Botanica and Hyde Park.",
+                  cfg.introTe || "ఎస్‌వీ బొటానికా, హైడ్ పార్క్ లేఅవుట్లు, ప్లాట్ల కొలతలు పోల్చండి.",
+                )}
+              </span>
             </p>
             <div className="buttons">
               <a className="btn" href="#projects">
@@ -372,7 +381,16 @@ export function ProjectHero() {
             )}
           </div>
           <button className="layoutPeek" onClick={() => view(true)}>
-            <img key={p.slug} src={art(p.preview)} alt="" />
+            <picture
+              key={i}
+              style={{ "--preview": `url("${art(p.preview)}")` } as React.CSSProperties}
+            >
+              <source
+                media="(max-width: 740px)"
+                srcSet={art(i ? p.plan.file : slides[0].file)}
+              />
+              <img src={art(p.preview)} alt="" />
+            </picture>
             <span>
               <strong>{p.name}</strong>
               <small>{t("View full layout", "లేఅవుట్ చూడండి")}</small>

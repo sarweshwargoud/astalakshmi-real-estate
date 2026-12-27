@@ -18,7 +18,7 @@ import {
   Building2,
   Waypoints,
 } from "lucide-react";
-import { useSite, Reveal, Modal } from "./shared";
+import { useSite, Reveal, Modal, WhatsApp } from "./shared";
 import { Portfolio, Figures, Viewer } from "./Portfolio";
 import {
   art,
@@ -56,6 +56,21 @@ export function BookVisit({ project }: { project?: Project }) {
           </Suspense>
         </Modal>
       )}
+    </>
+  );
+}
+export function VisitActions({ project }: { project?: Project }) {
+  const { t, contact } = useSite();
+  return (
+    <>
+      <button className="btn" onClick={() => contact(false)}>
+        {t("Call", "ఫోన్")}
+      </button>
+      <button className="btn line" onClick={() => contact(true)}>
+        <WhatsApp />
+        WhatsApp
+      </button>
+      <BookVisit project={project} />
     </>
   );
 }

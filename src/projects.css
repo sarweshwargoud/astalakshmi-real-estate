@@ -48,6 +48,9 @@
     height: 80px;
   }
 }
+.compactIntro {
+  display: none;
+}
 .projectHero.hero {
   margin-top: 80px;
   height: clamp(570px, calc(100svh - 226px), 920px);
@@ -197,6 +200,9 @@
 .layoutPeek:hover {
   background: white;
   transform: translateY(-3px);
+}
+.layoutPeek picture {
+  flex: none;
 }
 .layoutPeek img {
   height: 68px;
@@ -698,70 +704,27 @@
   .floatingVisit {
     display: none;
   }
-  .projectHero.hero {
-    margin-top: 67px;
-    min-height: 560px;
-    height: auto;
-    padding: 92px 0 178px;
-  }
-  .projectHero .eyebrow {
-    font-size: 10px;
-  }
-  .projectHero.hero h1 {
-    font-size: clamp(42px, 10.6vw, 70px);
-  }
-  .projectHero .heroBody p {
-    max-width: 98%;
-    font-size: 14px;
-    line-height: 1.65;
-    margin: 18px 0 24px;
-  }
-  .projectHero .buttons {
-    flex-direction: row;
-  }
-  .projectHero .btn {
-    padding: 0 13px;
-    font-size: 12px;
-  }
-  .projectScene img {
-    object-position: 70% 40%;
-  }
-  .projectDeck {
-    align-items: flex-start;
-    bottom: 18px;
-    gap: 9px;
-    flex-direction: column-reverse;
-  }
-  .projectPager {
-    gap: 9px;
-  }
-  .projectPager .icon {
-    width: 38px;
-    height: 38px;
-  }
-  .layoutPeek {
-    width: 100%;
-    margin: 0;
-    padding: 6px 10px 6px 6px;
-    gap: 13px;
-    border-radius: 6px;
-  }
-  .layoutPeek span {
+  .mobileBar.homeActions {
     display: flex;
-    align-items: center;
+    position: static;
+    padding: 16px var(--pad);
+    gap: 8px;
+    background: white;
+    box-shadow: none;
+    border-bottom: 1px solid var(--rule);
+  }
+  .homeActions .btn {
     flex: 1;
-    justify-content: space-between;
+    padding: 6px 4px;
+    min-height: 44px;
+    font-size: 12px;
     gap: 4px;
   }
-  .layoutPeek strong {
-    font-size: 20px;
+  .homeActions .btn:nth-child(2) {
+    flex: 1.25;
   }
-  .layoutPeek img {
-    height: 44px;
-    width: 55px;
-  }
-  .progressRail button {
-    width: clamp(23px, 8.5vw, 58px);
+  #root:has(.homeActions) > .whatsapp {
+    display: none;
   }
   .projectFeatures {
     gap: 10px;
@@ -822,15 +785,11 @@
   letter-spacing: 0;
 }
 @media (max-width: 370px) {
-  .projectHero .btn {
-    padding: 0 9px;
+  .homeActions .btn {
     font-size: 11px;
   }
-  .projectHero.hero {
-    padding-top: 70px;
-  }
-  .layoutPeek small {
-    font-size: 10px;
+  .homeActions .btn svg {
+    display: none;
   }
 }
 .printStage {
@@ -928,57 +887,211 @@
   }
 }
 @media (max-width: 740px) {
-  .projectHero {
-    --hero-overlay: linear-gradient(90deg, #fffcf8f7, #fffcf8cd 57%, #fffcf866),
-      linear-gradient(0deg, #fffcf8 0%, #fffcf887 31%, transparent 90%);
+  .projectHero.hero {
+    display: block;
+    margin-top: 75px;
+    height: auto;
+    min-height: 0;
+    padding: clamp(30px, 8vw, 48px) 0 0;
+    text-align: center;
+  }
+  .projectHero .heroBody,
+  .projectDeck {
+    max-width: 530px;
+  }
+  .projectHero .eyebrow {
+    font-size: 10px;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .projectHero .eyebrow:before,
+  .projectHero .eyebrow:after {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--trim);
   }
   .projectHero.hero h1 {
-    font-size: clamp(36px, 11.1vw, 62px);
+    font-size: clamp(36px, 11.4vw, 58px);
+    line-height: 1.01;
   }
-  .projectHero .heroBody .buttons .btn {
-    flex: 1;
-    gap: 6px;
-    padding: 0 6px;
-    max-width: 200px;
+  .projectHero h1 > span + span {
+    max-width: none;
   }
-  .projectHero .heroBody .eyebrow,
-  .projectHero .heroBody h1,
+  .projectScene,
+  .printStage,
+  .wideIntro {
+    display: none;
+  }
+  .compactIntro {
+    display: inline;
+  }
   .projectHero .heroBody p {
-    transition: opacity 0.45s ease;
-  }
-  .projectHero.isPlan .heroBody .eyebrow,
-  .projectHero.isPlan .heroBody h1,
-  .projectHero.isPlan .heroBody p {
-    opacity: 0;
-  }
-  .printStage {
-    top: 16px;
-    height: calc(100% - 249px);
-    bottom: auto;
-    right: 5%;
-    width: 90%;
-  }
-  .printStage img {
-    padding: 4px;
+    font-size: 15px;
+    line-height: 1.55;
+    text-wrap: balance;
+    max-width: 24em;
+    margin: 14px auto 18px;
+    color: #62594f;
   }
   .projectHero .heroBody .buttons {
-    justify-content: flex-start;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(14px, 5vw, 28px);
+  }
+  .projectHero .heroBody .btn {
+    font-size: clamp(12px, 3.2vw, 14px);
+    min-width: 0;
+    min-height: 46px;
+    padding: 6px clamp(12px, 4vw, 24px);
+    gap: 8px;
+  }
+  .projectHero .heroBody .ghost {
+    padding-inline: 0;
+    color: var(--accent);
+    background: none;
+    border: 0;
+  }
+  .projectHero .heroBody .btn svg {
+    width: 17px;
+  }
+  .projectDeck {
+    position: relative;
+    inset: auto;
+    transform: none;
+    margin-top: 26px;
+  }
+  .projectHero .layoutPeek {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    transform: none;
+    display: block;
+  }
+  .layoutPeek picture {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: clamp(174px, 51vw, 260px);
+    border-radius: 14px;
+    background: var(--wash);
+  }
+  .layoutPeek img {
+    width: 100%;
+    height: 100%;
+    object-position: center 42%;
+  }
+  .isPlan .layoutPeek picture:before {
+    content: "";
     position: absolute;
-    bottom: 158px;
-    left: var(--pad);
-    right: var(--pad);
+    inset: -15%;
+    background: var(--preview) center/cover;
+    filter: blur(14px) saturate(0.55);
+    opacity: 0.48;
+    z-index: -1;
   }
-  .projectHero .heroBody > div:last-child {
-    transform: none !important;
+  .projectHero.isPlan .layoutPeek picture img {
+    background: transparent;
+    padding: 10px;
+    filter: drop-shadow(0 2px 9px #39271033);
   }
-  .projectHero .heroBody p {
-    max-width: 98%;
+  .layoutPeek > svg {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+    border-radius: 50%;
+    color: var(--ink);
+    background: #fffcf8ed;
   }
-  .projectHero.hero {
-    padding: 80px 0 224px;
+  .layoutPeek span {
+    display: block;
+    padding: 13px 125px 18px 1px;
+  }
+  .layoutPeek strong {
+    font-size: 24px;
+  }
+  .layoutPeek small {
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .projectPager {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: 20px;
+    gap: 5px;
+  }
+  .projectPager > span,
+  .projectPager .icon:not(.pause) {
+    display: none;
+  }
+  .projectPager .pause {
+    width: 38px;
+    height: 38px;
+    color: var(--accent);
+    background: var(--wash);
+  }
+  .progressRail {
+    gap: 0;
+  }
+  .progressRail button {
+    width: 26px;
+  }
+  .progressRail button:before {
+    left: 50%;
+    transform: translate(-50%, -50%);
+    height: 7px;
+    width: 7px;
+    border-radius: 8px;
+    background: #cfbfac;
+    transition: width 0.25s;
+  }
+  .progressRail button[aria-current="true"]:before {
+    width: 21px;
+    background: var(--accent);
+  }
+  .progressRail i {
+    display: none;
+  }
+  .projectHero + .projectFigures .wrap {
+    padding: 22px 0;
+    align-items: flex-start;
+  }
+  .projectHero + .projectFigures .wrap > div:last-child {
+    flex: 1.42;
+  }
+  .projectHero + .projectFigures span {
+    font-size: clamp(23px, 6.8vw, 36px);
+    white-space: nowrap;
+  }
+  .projectHero + .projectFigures b {
+    display: block;
+    text-transform: none;
+    font-size: clamp(10px, 2.75vw, 13px);
+    letter-spacing: 0;
+    line-height: 1.4;
+    margin-top: 7px;
+    text-wrap: balance;
   }
   .projectFigures .wrap {
     width: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .projectHero.hero {
+    margin-top: 67px;
   }
 }
 @media (max-width: 1180px) and (min-width: 1121px) {

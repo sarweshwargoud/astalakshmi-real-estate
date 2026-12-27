@@ -1,6 +1,7 @@
 import { AboutIntro, Portfolio } from "./Portfolio";
 import { Link, useLocation } from "react-router-dom";
-import { Founder, Journey, Deals } from "./Home";
+import { Founder, Deals } from "./Home";
+import { Journey } from "./Trust";
 import { Enquiry } from "./Forms";
 import { Head, useSite, Disclaimer } from "./shared";
 export default function Pages() {

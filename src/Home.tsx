@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Advantages, Journey, Reviews } from "./Trust";
 import { Portfolio, ProjectHero } from "./Portfolio";
+import { VisitActions } from "./ProjectPage";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -172,88 +174,6 @@ export function Deals({ all = false }: { all?: boolean }) {
     </section>
   );
 }
-export function Journey() {
-  const [seller, set] = useState(0),
-    { t } = useSite();
-  const steps = [
-    [
-      "Discover a property",
-      "Discuss requirements",
-      "Schedule a site visit",
-      "Review property documents",
-      "Negotiate pricing",
-      "Explore loan assistance",
-      "Agreement and registration",
-      "Take possession as agreed",
-    ],
-    [
-      "Submit property details",
-      "Property review",
-      "Listing and marketing",
-      "Buyer enquiries",
-      "Site visits",
-      "Price negotiation",
-      "Sale coordination",
-      "Transaction completion",
-    ],
-  ];
-  const translated = [
-    [
-      "ఆస్తి ఎంపిక",
-      "అవసరాలపై చర్చ",
-      "స్థల సందర్శన",
-      "పత్రాల పరిశీలన",
-      "ధర నిర్ణయం",
-      "రుణ సహాయం",
-      "ఒప్పందం, రిజిస్ట్రేషన్",
-      "ఆస్తి స్వాధీనం",
-    ],
-    [
-      "వివరాల నమోదు",
-      "ఆస్తి పరిశీలన",
-      "ప్రచారం",
-      "కొనుగోలుదారుల విచారణలు",
-      "స్థల సందర్శన",
-      "ధరపై చర్చ",
-      "అమ్మకం సమన్వయం",
-      "లావాదేవీ పూర్తి",
-    ],
-  ];
-  return (
-    <section className="wrap block split journey">
-      <div>
-        <div className="eyebrow">{t("How it works", "ఎలా జరుగుతుంది")}</div>
-        <h2>{t("From first visit to handover.", "సందర్శన నుంచి స్వాధీనం వరకు.")}</h2>
-        <div className="tabs">
-          {[t("For buyers", "కొనుగోలుదారులు"), t("For sellers", "విక్రేతలు")].map(
-            (x, i) => (
-              <button
-                key={x}
-                className={i === seller ? "active" : ""}
-                onClick={() => set(i)}
-              >
-                {x}
-              </button>
-            ),
-          )}
-        </div>
-        <p>
-          {t(
-            "Legal ownership transfers through the applicable registration process. The website only coordinates your enquiry.",
-            "యాజమాన్య బదిలీ రిజిస్ట్రేషన్ ద్వారా మాత్రమే జరుగుతుంది. ఈ వెబ్‌సైట్ సమాచారం కోసం మాత్రమే.",
-          )}
-        </p>
-      </div>
-      <ol key={seller}>
-        {steps[seller].map((x, i) => (
-          <li key={x}>
-            <Reveal>{t(x, translated[seller][i])}</Reveal>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
 function VerifiedFigures() {
   const { cfg, t } = useSite();
   if (!cfg.verifiedStats) return null;
@@ -277,35 +197,6 @@ function VerifiedFigures() {
           ),
       )}
     </div>
-  );
-}
-function Reviews() {
-  const { data, t } = useSite(),
-    [i, set] = useState(0),
-    p = data.testimonials[i];
-  if (!p) return null;
-  return (
-    <section className="wrap block">
-      <div className="eyebrow">{t("Client stories", "ఖాతాదారుల మాటలు")}</div>
-      {p.images?.[0] && (
-        <img
-          className="size-20 object-cover rounded-full"
-          src={p.images[0]}
-          alt=""
-        />
-      )}
-      <h2>“{p.review}”</h2>
-      {p.name} · {t(p.kind)} · {t(p.location)} · {p.rating}/5{" "}
-      {data.testimonials.length > 1 && (
-        <button
-          className="icon"
-          aria-label="Next review"
-          onClick={() => set((i + 1) % data.testimonials.length)}
-        >
-          <ArrowRight />
-        </button>
-      )}
-    </section>
   );
 }
 export default function Home() {
@@ -373,6 +264,10 @@ export default function Home() {
     <main>
       <ProjectHero />
       <Portfolio />
+      <div className="mobileBar homeActions">
+        <VisitActions />
+      </div>
+      <Advantages />
       <div className="wrap inventorySearch">
         <h2>{t("Find a property", "ఆస్తిని వెతకండి")}</h2>
         <SearchPanel home />
@@ -416,8 +311,8 @@ export default function Home() {
           <Reveal className="services">
             {services.map(([Icon, title, te, desc, dt, url]) => (
               <Link key={title} to={url}>
-                <Icon />
-                <ArrowUpRight />
+                <Icon className="serviceIcon" aria-hidden="true" />
+                <ArrowUpRight className="serviceArrow" aria-hidden="true" />
                 <h3>{t(title, te)}</h3>
                 <p>{t(desc, dt)}</p>
               </Link>
@@ -476,9 +371,9 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <Journey />
       <VerifiedFigures />
       <Reviews />
+      <Journey />
     </main>
   );
 }

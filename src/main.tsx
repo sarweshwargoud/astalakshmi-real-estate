@@ -39,7 +39,7 @@ import {
 } from "./shared";
 import { type Property, type Row, kinds, places } from "./domain";
 import Home from "./Home";
-import ProjectPage, { BookVisit } from "./ProjectPage";
+import ProjectPage, { BookVisit, VisitActions } from "./ProjectPage";
 import { projects, projectPath, art } from "./projects";
 import Catalogue from "./Catalogue";
 const Enquiry = lazy(() =>
@@ -320,16 +320,20 @@ function Site() {
     area: +p.area,
   }));
   const cfg = data?.business_settings[0] || {};
+  const ready = Boolean(data);
   useEffect(() => {
+    if (!ready) return;
     askFor(undefined);
     warn("");
-    if (loc.hash)
-      setTimeout(
-        () => document.getElementById(loc.hash.slice(1))?.scrollIntoView(),
-        80,
-      );
-    else window.scrollTo(0, 0);
-  }, [path, loc.hash]);
+    if (!loc.hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const frame = requestAnimationFrame(() =>
+      document.getElementById(loc.hash.slice(1))?.scrollIntoView(),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [path, loc.hash, ready]);
   useEffect(() => {
     document.documentElement.lang = te ? "te" : "en-IN";
     const p = properties.find((p) => path === "/properties/" + p.id);
@@ -502,22 +506,9 @@ function Site() {
       >
         <WhatsApp />
       </button>
-      {!path.startsWith("/properties/") && (
+      {path !== "/" && !path.startsWith("/properties/") && (
         <div className="mobileBar">
-          {showVisit ? (
-            <>
-              <button className="btn" onClick={() => contact(false)}>
-                {te ? "ఫోన్" : "Call"}
-              </button>
-              <button className="btn line" onClick={() => contact(true)}>
-                <WhatsApp />
-                WhatsApp
-              </button>
-              <BookVisit project={project} />
-            </>
-          ) : (
-            <Actions />
-          )}
+          {showVisit ? <VisitActions project={project} /> : <Actions />}
         </div>
       )}
       <Suspense fallback={<div className="shade" />}>

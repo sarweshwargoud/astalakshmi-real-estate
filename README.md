@@ -17,6 +17,14 @@ The local server creates `.demo/pg` on first use with the schema, ten listings a
 
 ## Workflows
 
+### Homepage sections
+
+- Open `/#why-us` for the four service benefits and `/#process` for the buyer and seller steps.
+- Use **Testimonials** in the owner dashboard to manage `/#reviews`. Confirm the review is genuine, record permission to publish the text and any photo, then mark it published. The section stays hidden in production when there are no eligible reviews. The local development server shows labelled examples when its demo database has none.
+- Desktop reviews move in one row from four reviews and two rows from eight. Hover to stop a row or use the pause button for both. Phones and visitors who prefer reduced motion can swipe or use the arrows.
+
+### Listings and enquiries
+
 - Public visitors can filter by purpose, region, locality, property type, loan assistance and price in rupees. Buy includes resale inventory. Save by heart, then compare up to three saved listings in the same browser. Rent figures are monthly. Maps use OpenStreetMap tiles and approximate demo pins.
 - Enquiries and visit requests enter Leads. Assign the Site Visit Scheduled stage with a time in IST to confirm a slot in Site visits. Edit the visit there to track completion. Use Loan enquiries for the separate financing pipeline.
 - Open Review queue, inspect a submission and choose Prepare listing. Check the description and images for personal information. Save as Draft first. The listing form copies selected property fields and photos. It excludes the seller's name, contact fields and internal notes. Publish in Properties after checking evidence and permissions. Set Available and Published, then optionally Featured. Clear Published before archiving or returning to Draft. Uploaded listing images live in public storage even for drafts. Keep unreviewed files in the private queue.
