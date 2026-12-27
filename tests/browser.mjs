@@ -47,6 +47,8 @@ try {
   await page.locator(".heroBody").waitFor();
   await page.waitForTimeout(900);
   await shot("home");
+  assert.equal(await page.locator("#reviews h2").innerText(), "Sample reviews");
+  assert.equal(await page.locator(".storyList .storyRating small").count(), 8);
   // Reduced motion keeps autoplay off but leaves manual controls available.
   assert.equal(
     await page.locator(".projectHero").getAttribute("data-slide"),

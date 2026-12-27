@@ -20,7 +20,7 @@ The local server creates `.demo/pg` on first use with the schema, ten listings a
 ### Homepage sections
 
 - Open `/#why-us` for the four service benefits and `/#process` for the buyer and seller steps.
-- Use **Testimonials** in the owner dashboard to manage `/#reviews`. Confirm the review is genuine, record permission to publish the text and any photo, then mark it published. The section stays hidden in production when there are no eligible reviews. The local development server shows labelled examples when its demo database has none.
+- Use **Testimonials** in the owner dashboard to manage `/#reviews`. Confirm the review is genuine, record permission to publish the text and any photo, then mark it published. When there are no eligible reviews, the website displays eight fictional examples labelled Demo. Publishing the first eligible review replaces all examples. The examples stay out of the database.
 - Desktop reviews move in one row from four reviews and two rows from eight. Hover to stop a row or use the pause button for both. Phones and visitors who prefer reduced motion can swipe or use the arrows.
 
 ### Listings and enquiries

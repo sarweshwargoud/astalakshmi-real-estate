@@ -207,59 +207,57 @@ export function Journey() {
   );
 }
 
-// Only the local development server can preview the layout with illustrative copy.
-const examples = import.meta.env.DEV
-  ? [
-      [
-        "plot",
-        "Kongara Kalan",
-        "I could compare the two layouts side by side before deciding which plots to visit.",
-        "స్థల సందర్శనకు ముందే రెండు లేఅవుట్లను పక్కపక్కన పోల్చగలిగాను.",
-      ],
-      [
-        "home",
-        "Adibatla",
-        "We had one afternoon for viewings. The meeting points and timings were clear.",
-        "మాకు ఒక మధ్యాహ్నమే సమయం ఉంది. కలిసే చోటు, సమయం ముందే తెలిసాయి.",
-      ],
-      [
-        "plot",
-        "Shamshabad",
-        "The plot numbers on my shortlist matched the ones we looked at during our visit.",
-        "నేను ఎంచుకున్న ప్లాట్లను పటం ఆధారంగా స్థలంలో చూసుకున్నాను.",
-      ],
-      [
-        "home",
-        "Kompally",
-        "We talked through our monthly budget before making a list of homes to see.",
-        "ఇళ్లను ఎంచుకునే ముందు మా నెలవారీ బడ్జెట్ గురించి మాట్లాడుకున్నాం.",
-      ],
-      [
-        "plot",
-        "Ibrahimpatnam",
-        "Checking the approach roads in person helped us decide between the two sites.",
-        "రెండు స్థలాలకు వెళ్లే రహదారులు చూసి నిర్ణయం తీసుకున్నాం.",
-      ],
-      [
-        "seller",
-        "Gachibowli",
-        "I shared the location and photos once and could arrange visits around my work hours.",
-        "వివరాలు, ఫోటోలు పంపి నా పని వేళలకు అనుగుణంగా సందర్శనలు ఏర్పాటు చేసుకున్నాను.",
-      ],
-      [
-        "plot",
-        "Kokapet",
-        "We knew which documents to ask the seller for before speaking to our lawyer.",
-        "న్యాయవాదిని కలిసే ముందు విక్రేతను ఏ పత్రాలు అడగాలో తెలుసుకున్నాం.",
-      ],
-      [
-        "home",
-        "Miyapur",
-        "The shortlist helped us spend the weekend looking only at homes in our price range.",
-        "వారాంతంలో మా బడ్జెట్‌కు సరిపోయే ఇళ్లు మాత్రమే చూసేందుకు జాబితా ఉపయోగపడింది.",
-      ],
-    ]
-  : [];
+// These examples stay separate from customer records and never mix with them.
+const examples = [
+  [
+    "plot",
+    "Kongara Kalan",
+    "I could compare the two layouts side by side before deciding which plots to visit.",
+    "స్థల సందర్శనకు ముందే రెండు లేఅవుట్లను పక్కపక్కన పోల్చగలిగాను.",
+  ],
+  [
+    "home",
+    "Adibatla",
+    "We had one afternoon for viewings. The meeting points and timings were clear.",
+    "మాకు ఒక మధ్యాహ్నమే సమయం ఉంది. కలిసే చోటు, సమయం ముందే తెలిసాయి.",
+  ],
+  [
+    "plot",
+    "Shamshabad",
+    "The plot numbers on my shortlist matched the ones we looked at during our visit.",
+    "నేను ఎంచుకున్న ప్లాట్లను పటం ఆధారంగా స్థలంలో చూసుకున్నాను.",
+  ],
+  [
+    "home",
+    "Kompally",
+    "We talked through our monthly budget before making a list of homes to see.",
+    "ఇళ్లను ఎంచుకునే ముందు మా నెలవారీ బడ్జెట్ గురించి మాట్లాడుకున్నాం.",
+  ],
+  [
+    "plot",
+    "Ibrahimpatnam",
+    "Checking the approach roads in person helped us decide between the two sites.",
+    "రెండు స్థలాలకు వెళ్లే రహదారులు చూసి నిర్ణయం తీసుకున్నాం.",
+  ],
+  [
+    "seller",
+    "Gachibowli",
+    "I shared the location and photos once and could arrange visits around my work hours.",
+    "వివరాలు, ఫోటోలు పంపి నా పని వేళలకు అనుగుణంగా సందర్శనలు ఏర్పాటు చేసుకున్నాను.",
+  ],
+  [
+    "plot",
+    "Kokapet",
+    "We knew which documents to ask the seller for before speaking to our lawyer.",
+    "న్యాయవాదిని కలిసే ముందు విక్రేతను ఏ పత్రాలు అడగాలో తెలుసుకున్నాం.",
+  ],
+  [
+    "home",
+    "Miyapur",
+    "The shortlist helped us spend the weekend looking only at homes in our price range.",
+    "వారాంతంలో మా బడ్జెట్‌కు సరిపోయే ఇళ్లు మాత్రమే చూసేందుకు జాబితా ఉపయోగపడింది.",
+  ],
+];
 
 function ReviewCard({ item, sample }: { item: Row; sample: boolean }) {
   const { t } = useSite();
@@ -279,7 +277,7 @@ function ReviewCard({ item, sample }: { item: Row; sample: boolean }) {
             />
           ))}
         </span>
-        {sample && <small>{t("Sample", "నమూనా")}</small>}
+        {sample && <small>{t("Demo", "నమూనా")}</small>}
       </div>
       <blockquote>“{item.review}”</blockquote>
       <figcaption>
@@ -310,7 +308,7 @@ export function Reviews() {
   const published: Row[] = data.testimonials.filter(
     (r: Row) => r.published && r.genuine && r.consent,
   );
-  const sample = data.demo && !published.length;
+  const sample = published.length === 0;
   const reviews = sample
     ? examples.map(([role, location, en, te], i) => ({
         id: location,
@@ -325,7 +323,6 @@ export function Reviews() {
         review: t(en, te),
       }))
     : published;
-  if (!reviews.length) return null;
   const moving = reviews.length >= 4 && !reduced;
   const split =
     reviews.length >= 8 ? Math.ceil(reviews.length / 2) : reviews.length;
@@ -353,16 +350,23 @@ export function Reviews() {
   return (
     <section
       id="reviews"
+      data-nosnippet={sample ? "" : undefined}
       className={`trustSection stories${moving ? " moving" : ""}`}
     >
       <Reveal className="sectionIntro">
-        <div className="eyebrow">{t("Client stories", "ఖాతాదారుల మాటలు")}</div>
-        <h2>{t("What our clients say", "మా ఖాతాదారుల అభిప్రాయాలు")}</h2>
+        <div className="eyebrow">
+          {sample ? t("Demo", "డెమో") : t("Client stories", "ఖాతాదారుల మాటలు")}
+        </div>
+        <h2>
+          {sample
+            ? t("Sample reviews", "నమూనా సమీక్షలు")
+            : t("What our clients say", "మా ఖాతాదారుల అభిప్రాయాలు")}
+        </h2>
         {sample && (
           <p>
             {t(
-              "Sample reviews for the local preview",
-              "స్థానిక ప్రివ్యూ కోసం నమూనా సమీక్షలు",
+              "These fictional examples show how client reviews and ratings will appear.",
+              "సమీక్షలు, రేటింగ్‌లు ఎలా కనిపిస్తాయో చూపేందుకు రూపొందించిన కల్పిత ఉదాహరణలు ఇవి.",
             )}
           </p>
         )}

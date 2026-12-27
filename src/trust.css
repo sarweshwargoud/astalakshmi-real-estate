@@ -228,6 +228,13 @@
   letter-spacing: 0.1em;
   color: #756556;
 }
+.storyRating small {
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--wash);
+  color: var(--accent);
+  font-weight: 750;
+}
 :lang(te) .stories small {
   letter-spacing: 0;
 }
