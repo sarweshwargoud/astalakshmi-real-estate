@@ -94,11 +94,7 @@ export function filter(rows: Property[], mode: string, q: URLSearchParams) {
       (p) =>
         !["Sold", "Rented"].includes(p.status) &&
         (!mode ||
-          (mode === "Lands & Plots"
-            ? isLand(p)
-            : mode === "Buy"
-              ? p.intent !== "Rent"
-              : mode === p.intent)) &&
+          (mode === "Lands & Plots" ? isLand(p) : mode === p.intent)) &&
         (!get("location") ||
           p.location === get("location") ||
           regions[get("location")]?.includes(p.location)) &&

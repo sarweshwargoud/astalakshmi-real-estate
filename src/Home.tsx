@@ -13,9 +13,14 @@ import {
   LandPlot,
   Handshake,
 } from "lucide-react";
-import { Cards, SearchPanel } from "./Catalogue";
+import {
+  Cards,
+  SearchPanel,
+  searchTarget,
+  type PropertySearch,
+} from "./Catalogue";
 import { useSite, Reveal, WhatsApp, InstagramLink } from "./shared";
-import { availablePlots, type Row, price } from "./domain";
+import { availablePlots, filter, type Row, price } from "./domain";
 export function Founder() {
   const { t, cfg, ask, contact } = useSite();
   return (
@@ -199,11 +204,8 @@ function VerifiedFigures() {
 }
 export default function Home() {
   const { properties, t, ask } = useSite();
-  const plots = availablePlots(properties);
-  const real = plots.filter((p) => !p.is_demo);
-  const inventory = real.length ? real : plots;
-  const [intent, setIntent] = useState("");
-  const visible = inventory.filter((p) => !intent || p.intent === intent);
+  const [selection, setSelection] = useState<PropertySearch>();
+  const matches = selection && filter(properties, selection.mode, selection.q);
   const rail = useRef<HTMLDivElement>(null);
   const move = (direction: number) => {
     const el = rail.current;
@@ -335,60 +337,35 @@ export default function Home() {
             "ఇక్కడ చూపిన లేఅవుట్లతో పాటు ఇతర ప్రాంతాల్లోనూ అమ్మకాలు, అద్దె సేవలు అందిస్తాం. భూములు, ప్లాట్లు, ఫ్లాట్లు, ఇళ్లు వెతకండి లేదా మీ ఆస్తి వివరాలు పంపండి.",
           )}
         </p>
-        <SearchPanel home />
+        <SearchPanel home={{ selection, onChange: setSelection }} />
       </section>
       <section id="featured" className="wrap block featured">
-        <div className="row end">
-          <h2>
-            {real.length
-              ? t("Available plots", "అందుబాటులోని స్థలాలు")
-              : inventory.length
-                ? t("Sample plot listings", "స్థలాల నమూనాలు")
-                : t("Looking for a plot?", "స్థలం కావాలా?")}
-          </h2>
-          <Link className="textlink" to="/lands">
-            {t("View all plots", "అన్ని స్థలాలు")} <ArrowRight />
-          </Link>
-        </div>
-        <div className="plotFilters">
-          {["", "Buy", "Resale", "Rent"].map((key, i) => (
-            <button
-              key={key}
-              aria-pressed={intent === key}
-              onClick={() => setIntent(key)}
-            >
-              {t(
-                ["All plots", "For sale", "Resale", "For rent"][i],
-                ["అన్నీ", "అమ్మకం", "పునర్విక్రయం", "అద్దె"][i],
-              )}
-            </button>
-          ))}
-          <Link to="/sell">
-            {t("Sell your plot", "స్థలం అమ్మండి")} <ArrowUpRight size={16} />
-          </Link>
-        </div>
-        {visible.length > 0 && <Cards items={visible.slice(0, 6)} />}
-        <div className="plotRequest">
-          <p>
-            {!visible.length
-              ? t(
-                  "No plots match this selection. Tell us what you need and we’ll check with owners.",
-                  "ఈ ఎంపికకు స్థలాలు లేవు. మీ అవసరం చెబితే యజమానులను సంప్రదిస్తాం.",
-                )
-              : !real.length
-                ? t(
-                    "These examples use sample prices and photos. Ask about current availability in your area.",
-                    "ఇవి నమూనా ధరలు, చిత్రాలు. మీ ప్రాంతంలో లభ్యత గురించి అడగండి.",
-                  )
-                : t(
-                    "Need a different size, location or price? Tell us what to look for.",
-                    "వేరే కొలత, ప్రాంతం లేదా ధర కావాలా? మాకు చెప్పండి.",
-                  )}
-          </p>
-          <button className="btn" onClick={() => ask(intent || "Buy")}>
-            {t("Send enquiry", "విచారణ పంపండి")} <ArrowRight />
-          </button>
-        </div>
+        {selection && matches ? (
+          <>
+            <div className="row end">
+              <h2 aria-live="polite">
+                {matches.length}{" "}
+                {matches.length === 1
+                  ? t("property", "ఆస్తి")
+                  : t("properties", "ఆస్తులు")}
+              </h2>
+              <button
+                className="textlink"
+                onClick={() => setSelection(undefined)}
+              >
+                {t("Reset filters", "ఫిల్టర్లు తొలగించండి")}
+              </button>
+            </div>
+            <Cards items={matches.slice(0, 6)} />
+            {matches.length > 6 && (
+              <Link className="textlink mt-6" to={searchTarget(selection)}>
+                {t("View all results", "అన్ని ఫలితాలు")} <ArrowRight />
+              </Link>
+            )}
+          </>
+        ) : (
+          <FeaturedPlots />
+        )}
       </section>
       <Portfolio />
       <Advantages />
@@ -424,5 +401,69 @@ export default function Home() {
       <Reviews />
       <Journey />
     </main>
+  );
+}
+
+function FeaturedPlots() {
+  const { properties, t, ask } = useSite();
+  const plots = availablePlots(properties);
+  const real = plots.filter((p) => !p.is_demo);
+  const inventory = real.length ? real : plots;
+  const [intent, setIntent] = useState("");
+  const visible = inventory.filter((p) => !intent || p.intent === intent);
+  return (
+    <>
+      <div className="row end">
+        <h2>
+          {real.length
+            ? t("Available plots", "అందుబాటులోని స్థలాలు")
+            : inventory.length
+              ? t("Sample plot listings", "స్థలాల నమూనాలు")
+              : t("Looking for a plot?", "స్థలం కావాలా?")}
+        </h2>
+        <Link className="textlink" to="/lands">
+          {t("View all plots", "అన్ని స్థలాలు")} <ArrowRight />
+        </Link>
+      </div>
+      <div className="plotFilters">
+        {["", "Buy", "Resale", "Rent"].map((key, i) => (
+          <button
+            key={key}
+            aria-pressed={intent === key}
+            onClick={() => setIntent(key)}
+          >
+            {t(
+              ["All plots", "For sale", "Resale", "For rent"][i],
+              ["అన్నీ", "అమ్మకం", "పునర్విక్రయం", "అద్దె"][i],
+            )}
+          </button>
+        ))}
+        <Link to="/sell">
+          {t("Sell your plot", "స్థలం అమ్మండి")} <ArrowUpRight size={16} />
+        </Link>
+      </div>
+      {visible.length > 0 && <Cards items={visible.slice(0, 6)} />}
+      <div className="plotRequest">
+        <p>
+          {!visible.length
+            ? t(
+                "No plots match this selection. Tell us what you need and we’ll check with owners.",
+                "ఈ ఎంపికకు స్థలాలు లేవు. మీ అవసరం చెబితే యజమానులను సంప్రదిస్తాం.",
+              )
+            : !real.length
+              ? t(
+                  "These examples use sample prices and photos. Ask about current availability in your area.",
+                  "ఇవి నమూనా ధరలు, చిత్రాలు. మీ ప్రాంతంలో లభ్యత గురించి అడగండి.",
+                )
+              : t(
+                  "Need a different size, location or price? Tell us what to look for.",
+                  "వేరే కొలత, ప్రాంతం లేదా ధర కావాలా? మాకు చెప్పండి.",
+                )}
+        </p>
+        <button className="btn" onClick={() => ask(intent || "Buy")}>
+          {t("Send enquiry", "విచారణ పంపండి")} <ArrowRight />
+        </button>
+      </div>
+    </>
   );
 }

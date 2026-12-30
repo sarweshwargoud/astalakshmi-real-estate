@@ -195,8 +195,23 @@ try {
   console.log(
     "Sold plots, services, plans, zoom, downloads, FAQ and plot-specific enquiry OK",
   );
+  const category = (name) =>
+    page.locator(".finder .tabs").getByRole("button", { name, exact: true });
+  await category("Rent").click();
+  await page
+    .locator("#featured")
+    .getByText("Oakwood Rental Residence")
+    .waitFor();
+  assert.equal(await page.locator("#featured article").count(), 1);
+  await btn("Reset filters").click();
+  await page.locator(".plotFilters").waitFor();
   await page.locator(".filter button").first().click();
   await btn("Shamirpet").click();
+  await page
+    .locator("#featured")
+    .getByText("Green Meadows Residential Plot")
+    .waitFor();
+  assert.equal(await page.locator("#featured article").count(), 1);
   await btn("Search").click();
   await page.waitForURL(/location=Shamirpet/);
   await page.getByRole("heading", { name: "Buy Properties" }).waitFor();
@@ -238,6 +253,44 @@ try {
   await btn("Submit enquiry").click();
   await page.locator(".success").waitFor();
   console.log("Search, save, gallery and site visit OK");
+  await goto("/properties");
+  const checkResults = async (name, count) => {
+    await category(name).click();
+    await category(name).and(page.locator('[aria-pressed="true"]')).waitFor();
+    assert.equal(await page.locator(".cards article").count(), count);
+    assert.equal(
+      await page.locator(".catalogueBar b").innerText(),
+      count === 1 ? "1 property" : count + " properties",
+    );
+  };
+  await checkResults("Buy", 4);
+  await checkResults("Resale", 5);
+  await checkResults("Rent", 1);
+  await checkResults("Lands & Plots", 6);
+  await checkResults("All", 10);
+  const fields = page.locator(".filter > button");
+  await fields.nth(1).click();
+  await btn("Residential plot").click();
+  assert.equal(await page.locator(".cards article").count(), 4);
+  await fields.nth(2).click();
+  await page.getByPlaceholder("No limit").pressSequentially("2000000");
+  assert.equal(await page.getByPlaceholder("No limit").inputValue(), "2000000");
+  await page.waitForURL(/max=2000000/);
+  await page.getByText("Future City Investment Plot").waitFor();
+  assert.equal(await page.locator(".cards article").count(), 1);
+  await btn("Done").click();
+  await fields.nth(3).click();
+  await btn("No").click();
+  await page.getByText("No matching properties").waitFor();
+  await page.getByText("Reset filters").click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await checkResults("Rent", 1);
+  await checkResults("Resale", 5);
+  await page.goBack();
+  await page.waitForURL("**/rent");
+  await page.getByText("Oakwood Rental Residence").waitFor();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  console.log("Live property categories, filters and mobile history OK");
   await goto("/loan-assistance");
   await page.getByText("₹34,713").waitFor();
   await page.locator("input[type=number]").nth(3).fill("0");
@@ -379,6 +432,11 @@ try {
   await page.locator("table").waitFor();
   await goto("/properties?view=map");
   await page.locator(".pin").first().waitFor();
+  await category("Rent").click();
+  await page.waitForURL("**/rent?view=map");
+  await page.waitForFunction(
+    () => document.querySelectorAll(".pin").length === 1,
+  );
   await page.locator(".pin").first().click({ force: true });
   await goto("/about");
   await page.locator(".portrait img").waitFor();

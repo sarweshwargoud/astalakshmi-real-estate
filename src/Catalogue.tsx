@@ -36,22 +36,58 @@ import {
 } from "./domain";
 import { Save, WhatsApp, Empty, Head, useSite } from "./shared";
 export const MapView = lazy(() => import("./MapView"));
-export function SearchPanel({ home = false }: { home?: boolean }) {
+export type PropertySearch = { mode: string; q: URLSearchParams };
+
+export function searchTarget({ mode, q }: PropertySearch) {
+  return {
+    pathname:
+      Object.keys(modes).find((path) => modes[path] === mode) || "/properties",
+    search: q.toString(),
+  };
+}
+
+export function SearchPanel({
+  home,
+}: {
+  home?: {
+    selection?: PropertySearch;
+    onChange: (next: PropertySearch) => void;
+  };
+}) {
   const { t, properties, te } = useSite(),
     navigate = useNavigate(),
     { pathname } = useLocation(),
     [query] = useSearchParams();
-  const [mode, choose] = useState(home ? "Buy" : modes[pathname] || "All"),
-    [q, set] = useState(new URLSearchParams(query)),
-    [open, show] = useState("");
+  const mode = home ? home.selection?.mode || "Buy" : modes[pathname] || "All";
+  const q = home?.selection?.q ?? query;
+  const [open, setOpen] = useState("");
+  // Router updates can lag behind typing. Keep each keystroke in the input.
+  const [budgetDraft, setBudgetDraft] = useState<URLSearchParams>();
+  const show = (key: string) => {
+    setOpen(key);
+    setBudgetDraft(undefined);
+  };
   const wrap = useRef<HTMLFormElement>(null);
+  const apply = (next: PropertySearch, replace = false) => {
+    if (home) home.onChange(next);
+    else navigate(searchTarget(next), { replace, state: { filtering: true } });
+  };
+  const get = (k: string) => (budgetDraft ?? q).get(k) || "";
+  const invalidRange = (params: URLSearchParams) => {
+    const min = Number(params.get("min"));
+    return min < 0 || (params.has("max") && Number(params.get("max")) < min);
+  };
   const update = (k: string, v: string) => {
-    const next = new URLSearchParams(q);
+    const next = new URLSearchParams(budgetDraft ?? q);
     if (v) next.set(k, v);
     else next.delete(k);
-    set(next);
+    const budget = k === "min" || k === "max";
+    if (budget) {
+      setBudgetDraft(next);
+      if (invalidRange(next)) return;
+    }
+    apply({ mode, q: next }, budget);
   };
-  const get = (k: string) => q.get(k) || "";
   const locations = [
     ...new Set([
       ...places,
@@ -90,7 +126,7 @@ export function SearchPanel({ home = false }: { home?: boolean }) {
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   }, []);
-  const invalid = !!get("max") && +get("max") < +get("min");
+  const invalid = invalidRange(budgetDraft ?? q);
   return (
     <form
       className={"finder " + (home ? "floating" : "")}
@@ -98,16 +134,10 @@ export function SearchPanel({ home = false }: { home?: boolean }) {
       onKeyDown={(e) => e.key === "Escape" && show("")}
       onSubmit={(e) => {
         e.preventDefault();
-        if (invalid) {
-          show("budget");
-          return;
-        }
-        navigate({
-          pathname:
-            Object.keys(modes).find((x) => modes[x] === mode) || "/properties",
-          search: q.toString(),
-        });
+        if (invalid) return;
         show("");
+        if (home) navigate(searchTarget({ mode, q }));
+        else document.getElementById("property-results")?.scrollIntoView();
       }}
     >
       <div className="tabs">
@@ -116,15 +146,16 @@ export function SearchPanel({ home = false }: { home?: boolean }) {
             type="button"
             key={x}
             className={mode === x ? "active" : ""}
+            aria-pressed={mode === x}
             onClick={() => {
-              choose(x);
               show("");
-              if (x === "Rent" || mode === "Rent" || x === "Lands & Plots")
-                set(
-                  new URLSearchParams(
-                    get("location") ? { location: get("location") } : {},
-                  ),
-                );
+              if (mode === x && (!home || home.selection)) return;
+              const next = new URLSearchParams(q);
+              if (x === "Rent" || mode === "Rent" || x === "Lands & Plots") {
+                for (const key of ["type", "min", "max", "loan"])
+                  next.delete(key);
+              }
+              apply({ mode: x, q: next });
             }}
           >
             {t(x, x === "All" ? "అన్నీ" : undefined)}
@@ -413,13 +444,16 @@ export default function Catalogue() {
         )}
       />
       {!bookmarks ? (
-        <SearchPanel key={pathname + search} />
+        <SearchPanel />
       ) : (
         items.length > 1 && <Compare items={items} />
       )}
-      <div className="row catalogueBar">
-        <b>
-          {items.length} {t("properties", "ఆస్తులు")}
+      <div className="row catalogueBar" id="property-results">
+        <b role="status">
+          {items.length}{" "}
+          {items.length === 1
+            ? t("property", "ఆస్తి")
+            : t("properties", "ఆస్తులు")}
         </b>
         {!bookmarks && (
           <>
@@ -478,7 +512,7 @@ export default function Catalogue() {
         </div>
       )}
       <motion.div
-        key={search}
+        key={pathname + search}
         initial={{ opacity: 0.4 }}
         animate={{ opacity: 1 }}
       >

@@ -46,7 +46,7 @@ import {
   Actions,
   Disclaimer,
 } from "./shared";
-import { type Property, type Row, places } from "./domain";
+import { type Property, type Row, modes, places } from "./domain";
 import Home from "./Home";
 import ProjectPage, { BookVisit, VisitActions } from "./ProjectPage";
 import { projects, projectPath, art } from "./projects";
@@ -304,6 +304,8 @@ function Footer() {
 function Site() {
   const loc = useLocation(),
     path = loc.pathname;
+  // The category routes share one finder. Keep its focus and scroll position.
+  const pageKey = modes[path] ? "/properties" : path;
   const { data, isError, refetch } = useQuery({
     queryKey: ["public"],
     queryFn: () => api(),
@@ -327,7 +329,7 @@ function Site() {
     askFor(undefined);
     warn("");
     if (!loc.hash) {
-      window.scrollTo(0, 0);
+      if (!loc.state?.filtering) window.scrollTo(0, 0);
       return;
     }
     const frame = requestAnimationFrame(() =>
@@ -483,7 +485,7 @@ function Site() {
     >
       <Header />
       <motion.div
-        key={path}
+        key={pageKey}
         initial={{ opacity: 0.7 }}
         animate={{ opacity: 1 }}
       >
