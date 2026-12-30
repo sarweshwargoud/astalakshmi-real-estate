@@ -43,13 +43,36 @@ const shot = async (file) => {
   await page.screenshot({ path: "tmp/" + file + ".jpg" });
 };
 try {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await goto("/");
+  const ribbon = page.locator(".ribbonTrack");
+  await ribbon.waitFor();
+  const ribbonX = await ribbon.evaluate((el) => el.getBoundingClientRect().x);
+  await page.waitForFunction(
+    (x) =>
+      document.querySelector(".ribbonTrack").getBoundingClientRect().x < x - 2,
+    ribbonX,
+  );
+  await btn("Pause service strip").click();
+  assert.equal(
+    await ribbon.evaluate((el) => getComputedStyle(el).animationPlayState),
+    "paused",
+  );
+  await btn("Play service strip").click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await goto("/");
   await page.locator(".heroBody").waitFor();
   const brand = page.locator(".heroBody .brandHeading");
-  assert.equal(await brand.locator("h1").textContent(), "Ashtalakshmi Infra Developers");
+  assert.equal(
+    await brand.locator("h1").textContent(),
+    "Ashtalakshmi Infra Developers",
+  );
   const follow = page.locator(".socialLinks .instagramLink");
   const chat = page.locator(".socialLinks .whatsapp");
-  assert.match(await follow.getAttribute("href"), /^https:\/\/(www\.)?instagram\.com\//);
+  assert.match(
+    await follow.getAttribute("href"),
+    /^https:\/\/(www\.)?instagram\.com\//,
+  );
   assert.ok(await follow.locator(".instagramGlyph").isVisible());
   assert.ok(await chat.locator(".whatsappGlyph").isVisible());
   assert.ok((await follow.boundingBox()).y < (await chat.boundingBox()).y);
@@ -57,7 +80,9 @@ try {
     const original = window.open;
     let target;
     try {
-      window.open = (url) => { target = url; };
+      window.open = (url) => {
+        target = url;
+      };
       button.click();
       return target;
     } finally {
@@ -66,13 +91,28 @@ try {
   });
   const enquiry = new URL(whatsapp);
   assert.equal(enquiry.origin + enquiry.pathname, "https://wa.me/919948357558");
-  assert.match(enquiry.searchParams.get("text"), /Ashtalakshmi Infra Developers/);
+  assert.match(
+    enquiry.searchParams.get("text"),
+    /Ashtalakshmi Infra Developers/,
+  );
   assert.equal(
     await brand.locator(".brandTagline").textContent(),
-    "Your Land. Your Home. Your Future.",
+    "Your Property. Our Priority.",
   );
   await page.waitForTimeout(900);
   await shot("home");
+  assert.equal(
+    await page
+      .locator(".projectHero + .serviceRibbon .ribbonTrack ul:first-child li")
+      .count(),
+    10,
+  );
+  assert.equal(
+    await page
+      .locator(".ribbonTrack")
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "none",
+  );
   assert.equal(await page.locator("#reviews h2").innerText(), "Sample reviews");
   assert.equal(await page.locator(".storyList .storyRating small").count(), 8);
   // Reduced motion keeps autoplay off but leaves manual controls available.
@@ -86,16 +126,29 @@ try {
     await page.locator(".projectHero").getAttribute("data-slide"),
     "3",
   );
-  await page.locator(".layoutPeek").click();
-  await btn("Zoom in").click();
-  assert.ok(
-    await page
-      .locator(".planViewer")
-      .evaluate((el) => el.scrollHeight > el.clientHeight),
+  assert.doesNotMatch(
+    await page.locator(".projectHero").innerText(),
+    /Hyde Park|SV Botanica/,
   );
-  await btn("Previous image").click();
-  await page.locator(".planViewer img[src*=botanica]").waitFor();
+  assert.equal(await page.locator(".plotService").count(), 4);
+  await btn("Next service").click();
+  await page.waitForFunction(
+    () => document.querySelector(".services").scrollLeft > 0,
+  );
+  await page.locator(".plotService").last().locator("button").click();
+  assert.equal(await page.locator(".modal select").inputValue(), "Rent");
   await page.keyboard.press("Escape");
+  await page.locator(".plotFilters button").nth(2).click();
+  assert.equal(await page.locator("#featured article").count(), 2);
+  await page.locator(".plotFilters button").first().click();
+  assert.equal(await page.locator("#featured article").count(), 6);
+  assert.equal(
+    await page
+      .locator("#projects .development .developer")
+      .filter({ hasText: "Sold" })
+      .count(),
+    2,
+  );
   await page.locator(".development").last().click();
   await page
     .getByText(/The drawing says/)
@@ -108,24 +161,40 @@ try {
   assert.equal(download.suggestedFilename(), "hyde-park.pdf");
   await page.locator(".question button").first().click();
   await page.locator(".question p").first().waitFor();
-  await page.locator(".projectBanner .bookVisit").click();
-  assert.equal(
-    await page.locator(".modal select").inputValue(),
-    "Hyde Park · Kongara Kalan",
-  );
+  assert.equal(await page.locator(".bookVisit").count(), 0);
+  assert.match(await page.locator(".examplePlot").innerText(), /Plot 78 · 272/);
+  await page.locator(".projectBanner button").click();
+  await page.locator(".planEnquiry button").click();
+  await page
+    .locator(".modal")
+    .getByText(/Hyde Park/)
+    .waitFor();
+  assert.equal(await page.locator(".modal select").count(), 0);
+  await fill("Plot number (optional)", "77");
   await fill("Full name", "Sample visitor");
   await fill("Mobile number", "9000000000");
-  await fill("Visit date and time (IST)", "2099-01-01T10:00");
   await page.locator(".modal input[type=checkbox]").check();
   await btn("Submit enquiry").click();
   await page.locator(".success").waitFor();
   await page.keyboard.press("Escape");
   await goto("/projects/sv-botanica");
+  assert.match(
+    await page.locator(".examplePlot").innerText(),
+    /Plot 182 · 228/,
+  );
   await page.locator(".planPreview").click();
   await page.locator(".planViewer img").waitFor();
+  await btn("Zoom in").click();
+  assert.ok(
+    await page
+      .locator(".planViewer")
+      .evaluate((el) => el.scrollHeight > el.clientHeight),
+  );
   await page.keyboard.press("Escape");
   await goto("/");
-  console.log("Project plans, zoom, downloads, FAQ and visit request OK");
+  console.log(
+    "Sold plots, services, plans, zoom, downloads, FAQ and plot-specific enquiry OK",
+  );
   await page.locator(".filter button").first().click();
   await btn("Shamirpet").click();
   await btn("Search").click();
@@ -140,8 +209,26 @@ try {
   await page.getByText("View details", { exact: true }).first().click();
   await page.locator(".gallery").waitFor();
   await shot("details");
+  assert.equal(
+    await page.locator(".propertyContact a").getAttribute("href"),
+    "tel:+918247770682",
+  );
+  assert.match(
+    await page.locator(".propertyContact button").innerText(),
+    /99483 57558/,
+  );
   await page.locator(".gallery>button").click();
   await page.locator(".gallery.large").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByText("Why this land?", { exact: true }).waitFor();
+  await page.getByText("Future use", { exact: true }).waitFor();
+  await btn("Enquire now").click();
+  assert.equal(await page.locator(".modal select").count(), 0);
+  await fill("Full name", "Plot customer");
+  await fill("Mobile number", "9000000000");
+  await page.locator(".modal input[type=checkbox]").check();
+  await btn("Submit enquiry").click();
+  await page.locator(".success").waitFor();
   await page.keyboard.press("Escape");
   await btn("Schedule Visit").click();
   await fill("Full name", "Example Buyer");
@@ -158,14 +245,13 @@ try {
   await shot("loan");
   await fill("Full name", "Example Buyer");
   await fill("Mobile number", "9000000000");
-  await fill("Preferred property", "House");
-  await fill("Required loan amount", "1000000");
-  await page.locator("select").first().selectOption("Other");
-  await fill("Preferred callback time", "Afternoon");
+  await page.locator("select").first().selectOption("Seller");
+  await fill("Message (optional)", "Funding to complete a sale");
   await page.locator("input[type=checkbox]").check();
   await btn("Submit enquiry").click();
   await page.locator(".success").waitFor();
   await goto("/sell");
+  await page.locator("select").first().selectOption("Flat");
   await page.locator("select").first().selectOption("Residential plot");
   await fill("Location", "Medchal");
   await fill("Property area", "200");
@@ -194,11 +280,21 @@ try {
   await btn("Sign in").click();
   await page.locator(".metrics").waitFor();
   await shot("dashboard");
-  await btn("Site visits").click();
+  await btn("Loan enquiries").click();
+  await page.locator(".record").filter({ hasText: "Seller" }).waitFor();
+  await btn("Leads").click();
   await page
-    .locator(".record")
-    .filter({ hasText: "Hyde Park · Kongara Kalan" })
+    .locator(".kanban button")
+    .filter({ hasText: "Hyde Park" })
+    .filter({ hasText: "Plot 77" })
     .waitFor();
+  await page
+    .locator(".kanban button")
+    .filter({ hasText: "Plot customer" })
+    .filter({ hasText: "Green Meadows" })
+    .waitFor();
+  await btn("Site visits").click();
+  await page.locator(".record").filter({ hasText: "Shamirpet" }).waitFor();
   await btn("Review queue").click();
   await btn("Open").click();
   await btn("Prepare listing").click();
@@ -217,7 +313,11 @@ try {
   await btn("Save changes").click();
   await page.locator(".modal").waitFor({ state: "detached" });
   await btn("Leads").click();
-  await page.locator(".kanban button").first().click();
+  await page
+    .locator(".kanban button")
+    .filter({ hasText: "Schedule Visit" })
+    .first()
+    .click();
   await page
     .locator(".modal select")
     .first()
@@ -255,8 +355,20 @@ try {
   await page.locator(".metrics").getByText("₹80,000").waitFor();
   await page.locator(".metrics").getByText("₹20,000").waitFor();
   console.log("Ledger, payment and commission dashboard OK");
+  await btn("Completed deals").click();
+  await btn("Add record").click();
+  await page
+    .getByLabel("Layout for a past plot sale")
+    .selectOption("SV Botanica");
+  await fill("Sold plot number *", "42");
+  await page.getByLabel("Published", { exact: true }).check();
+  await btn("Save changes").click();
+  await page.locator(".modal").waitFor({ state: "detached" });
   await btn("Sign out").click();
   await page.locator(".signin").waitFor();
+  await goto("/projects/sv-botanica");
+  await page.locator(".soldPlots").getByText("Sold · Plot 42").waitFor();
+  assert.equal(await page.locator(".examplePlot").count(), 0);
   await goto("/properties");
   await page.getByText("Sample land").first().waitFor();
   assert.equal(await page.getByText("Example Seller").count(), 0);
@@ -303,6 +415,14 @@ try {
     );
     if (path === "/") {
       await shot("mobile");
+      const rail = page.locator(".services");
+      assert.ok(
+        await rail.evaluate(
+          (el) =>
+            el.firstElementChild.clientWidth > el.clientWidth * 0.75 &&
+            el.scrollWidth > el.clientWidth,
+        ),
+      );
       assert.ok(await page.locator(".socialLinks").isHidden());
       assert.ok(await page.locator(".homeActions .instagramLink").isVisible());
       assert.ok(await page.locator(".homeActions .whatsappGlyph").isVisible());
@@ -315,14 +435,17 @@ try {
             [...intro.querySelectorAll("h1, p, .eyebrow")].every(
               (el) => getComputedStyle(el).opacity === "1",
             ) &&
-            intro.getBoundingClientRect().bottom <= preview.getBoundingClientRect().top &&
-            !hero.querySelector(".printStage").getClientRects().length
+            intro.getBoundingClientRect().bottom <=
+              preview.getBoundingClientRect().top &&
+            !hero.querySelector(".printStage")
           );
         });
         assert.ok(readable, "Mobile introduction obscured on slide " + slide);
       }
       assert.equal(
-        await page.locator(".homeActions").evaluate((el) => getComputedStyle(el).position),
+        await page
+          .locator(".homeActions")
+          .evaluate((el) => getComputedStyle(el).position),
         "static",
       );
       await btn("Slide 1").click();

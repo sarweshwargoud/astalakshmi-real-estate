@@ -1,22 +1,21 @@
 import { OfficeLocation } from "./OfficeDetails";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Advantages, Journey, Reviews } from "./Trust";
 import { Portfolio, ProjectHero } from "./Portfolio";
 import { VisitActions } from "./ProjectPage";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  ArrowLeft,
   ArrowUpRight,
   HousePlus,
   KeyRound,
-  Landmark,
-  House,
+  LandPlot,
   Handshake,
-  MessagesSquare,
 } from "lucide-react";
 import { Cards, SearchPanel } from "./Catalogue";
 import { useSite, Reveal, WhatsApp, InstagramLink } from "./shared";
-import { regions, type Row, price } from "./domain";
+import { availablePlots, type Row, price } from "./domain";
 export function Founder() {
   const { t, cfg, ask, contact } = useSite();
   return (
@@ -83,8 +82,10 @@ export function Deals({ all = false }: { all?: boolean }) {
   const { data, t, te } = useSite(),
     [filters, set] = useState<Row>({});
   const deals: Row[] = data.completed_deals
+    .filter((d: Row) => !d.layoutName)
     .map((p: Row) => ({ ...p, year: p.month?.slice(0, 4) }))
     .sort((a: Row, b: Row) => b.month.localeCompare(a.month));
+  if (!deals.length) return null;
   const visible = all
     ? deals.filter((p) =>
         Object.entries(filters).every(([k, v]) => !v || p[k] === v),
@@ -95,12 +96,7 @@ export function Deals({ all = false }: { all?: boolean }) {
       <div className="row end">
         <div>
           <div className="eyebrow">{t("Completed Deals")}</div>
-          <h2>
-            {t(
-              "Properties sold. Relationships built.",
-              "ఆస్తుల అమ్మకంతో ఏర్పడిన అనుబంధాలు.",
-            )}
-          </h2>
+          <h2>{t("Other completed sales", "ఇతర పూర్తి చేసిన అమ్మకాలు.")}</h2>
           <p>
             {t(
               "Explore our journey of connecting property owners with suitable buyers.",
@@ -142,7 +138,7 @@ export function Deals({ all = false }: { all?: boolean }) {
       {deals.some((d) => d.is_demo) && (
         <p className="small my-4">
           {t(
-            "Demo records illustrate the process. They are fictional sales with representative photographs.",
+            "Cards marked “Demo record” are fictional examples with illustrative photos.",
             "నమూనా లావాదేవీలు, చిత్రాలు ఉదాహరణలు మాత్రమే. ఇవి వాస్తవ అమ్మకాలు కావు.",
           )}
         </p>
@@ -202,174 +198,224 @@ function VerifiedFigures() {
   );
 }
 export default function Home() {
-  const { properties, t, data } = useSite();
-  const featured = properties
-    .filter((p) => p.featured && !["Sold", "Rented"].includes(p.status))
-    .sort((a, b) =>
-      a.is_demo && b.is_demo
-        ? Number(b.kind === "Residential plot") -
-            Number(a.kind === "Residential plot") ||
-          a.title.localeCompare(b.title)
-        : Number(a.is_demo) - Number(b.is_demo),
-    );
+  const { properties, t, ask } = useSite();
+  const plots = availablePlots(properties);
+  const real = plots.filter((p) => !p.is_demo);
+  const inventory = real.length ? real : plots;
+  const [intent, setIntent] = useState("");
+  const visible = inventory.filter((p) => !intent || p.intent === intent);
+  const rail = useRef<HTMLDivElement>(null);
+  const move = (direction: number) => {
+    const el = rail.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const step =
+      el.children[1].getBoundingClientRect().left -
+      el.children[0].getBoundingClientRect().left;
+    el.scrollTo({
+      left:
+        direction > 0 && el.scrollLeft >= max - 2
+          ? 0
+          : direction < 0 && el.scrollLeft <= 2
+            ? max
+            : el.scrollLeft + direction * step,
+    });
+  };
   const services = [
     [
-      House,
-      "Buy a Property",
-      "ఆస్తి కొనుగోలు",
-      "Find a home or plot that fits your location and budget.",
-      "మీ బడ్జెట్‌కు తగిన ఆస్తిని ఎంచుకోండి.",
+      LandPlot,
+      "Buy property",
+      "ఆస్తి కొనండి",
+      "Compare land, plots, flats and homes by size, location and price. Arrange a visit with the owner.",
+      "భూములు, స్థలాలు, ఫ్లాట్లు, ఇళ్ల విస్తీర్ణం, ప్రాంతం, ధర పోల్చి సందర్శన కోరండి.",
+      "Buy",
       "/buy",
+      "Browse listings",
+      "ఆస్తులు చూడండి",
     ],
     [
       HousePlus,
-      "Sell a Property",
-      "ఆస్తి అమ్మకం",
-      "Reach potential buyers and discuss offers.",
-      "కొనుగోలుదారులతో ధర గురించి చర్చించండి.",
+      "Sell property",
+      "ఆస్తి అమ్మండి",
+      "Share the location and your asking price. We’ll find interested buyers and arrange visits.",
+      "స్థలం, ధర చెప్పండి. కొనుగోలుదారులతో సందర్శనలు ఏర్పాటు చేస్తాం.",
+      "Sell",
       "/sell",
+      "List property",
+      "ఆస్తి నమోదు",
     ],
     [
       Handshake,
-      "Resell a Property",
-      "ఆస్తి పునర్విక్రయం",
-      "Coordinate buyer visits and the sale of an existing property.",
-      "మీ ఆస్తి సందర్శనలు, అమ్మకానికి సహాయం.",
+      "Resell property",
+      "పునర్విక్రయం",
+      "Meet buyers, discuss offers and plan the paperwork for registration.",
+      "కొనుగోలుదారులతో ధర చర్చించి రిజిస్ట్రేషన్ పత్రాలు సిద్ధం చేసుకోండి.",
+      "Resale",
       "/sell?intent=Resale",
+      "List for resale",
+      "పునర్విక్రయ నమోదు",
     ],
     [
       KeyRound,
-      "Rent a Property",
-      "ఆస్తి అద్దె",
-      "Explore rental homes and arrange viewings.",
-      "అద్దె ఇళ్లను చూసేందుకు సమయం కోరండి.",
+      "Rent property",
+      "ఆస్తి అద్దెకు",
+      "Find a home or land to rent, or a tenant for your property. Discuss rent and lease terms.",
+      "ఆస్తి లేదా అద్దెదారుని కనుగొని వినియోగం, అద్దె, గడువు గురించి చర్చించండి.",
+      "Rent",
       "/rent",
-    ],
-    [
-      Landmark,
-      "Loan Assistance",
-      "రుణ సహాయం",
-      "Estimate repayments and discuss eligibility.",
-      "వాయిదాలు, అర్హత గురించి తెలుసుకోండి.",
-      "/loan-assistance",
-    ],
-    [
-      MessagesSquare,
-      "Property Consultation",
-      "ఆస్తి సలహా",
-      "Plan site visits and coordinate property documentation.",
-      "స్థల సందర్శన, పత్రాల సమన్వయం.",
-      "/contact",
+      "View rentals",
+      "అద్దె స్థలాలు",
     ],
   ] as const;
   return (
     <main>
       <ProjectHero />
-      <Portfolio />
+      <section id="services" className="wrap block">
+        <div className="row">
+          <div>
+            <div className="eyebrow">{t("Services")}</div>
+            <h2>{t("What would you like to do?", "మీకు ఏ సేవ కావాలి?")}</h2>
+          </div>
+          <div className="railControls">
+            <button
+              aria-label={t("Previous service", "మునుపటి సేవ")}
+              onClick={() => move(-1)}
+            >
+              <ArrowLeft />
+            </button>
+            <button
+              aria-label={t("Next service", "తదుపరి సేవ")}
+              onClick={() => move(1)}
+            >
+              <ArrowRight />
+            </button>
+          </div>
+        </div>
+        <div
+          className="services"
+          ref={rail}
+          tabIndex={0}
+          role="region"
+          aria-label={t("Services")}
+        >
+          {services.map(
+            ([Icon, title, te, desc, dt, service, url, label, lt]) => (
+              <div className="plotService" key={service}>
+                <Icon className="serviceIcon" aria-hidden="true" />
+                <h3>{t(title, te)}</h3>
+                <p>{t(desc, dt)}</p>
+                <div className="buttons">
+                  <button className="textlink" onClick={() => ask(service)}>
+                    {t("Enquire", "విచారించండి")} <ArrowRight size={16} />
+                  </button>
+                  <Link to={url}>
+                    {t(label, lt)} <ArrowUpRight size={15} />
+                  </Link>
+                </div>
+              </div>
+            ),
+          )}
+        </div>
+      </section>
       <div className="mobileBar homeActions">
         <InstagramLink />
         <VisitActions />
       </div>
-      <Advantages />
-      <div className="wrap inventorySearch">
+      <section id="find" className="wrap inventorySearch">
+        <div className="eyebrow">
+          {t(
+            "South Hyderabad & Bharat Future City",
+            "దక్షిణ హైదరాబాద్, భారత్ ఫ్యూచర్ సిటీ",
+          )}
+        </div>
         <h2>{t("Find a property", "ఆస్తిని వెతకండి")}</h2>
+        <p className="areaNote">
+          {t(
+            "We also handle individual sales and rentals outside the featured layouts. Search for land, plots, flats or homes, or tell us about a property you own.",
+            "ఇక్కడ చూపిన లేఅవుట్లతో పాటు ఇతర ప్రాంతాల్లోనూ అమ్మకాలు, అద్దె సేవలు అందిస్తాం. భూములు, ప్లాట్లు, ఫ్లాట్లు, ఇళ్లు వెతకండి లేదా మీ ఆస్తి వివరాలు పంపండి.",
+          )}
+        </p>
         <SearchPanel home />
-      </div>
+      </section>
       <section id="featured" className="wrap block featured">
         <div className="row end">
-          <div>
-            <div className="eyebrow">
-              {t("Featured properties", "ప్రత్యేక ఆస్తులు")}
-            </div>
-            <h2>
-              {t("Discover your next opportunity.", "మీకు నచ్చిన ఆస్తిని కనుగొనండి.")}
-            </h2>
-            <p>
-              {t(
-                "Explore a curated selection of residential properties and land opportunities across Hyderabad.",
-                "హైదరాబాద్ పరిసరాల్లో ఎంపిక చేసిన ఇళ్లు, భూములు చూడండి.",
-              )}
-            </p>
-          </div>
-          <Link className="textlink" to="/properties">
-            {t("View all properties", "అన్ని ఆస్తులు")} <ArrowRight />
+          <h2>
+            {real.length
+              ? t("Available plots", "అందుబాటులోని స్థలాలు")
+              : inventory.length
+                ? t("Sample plot listings", "స్థలాల నమూనాలు")
+                : t("Looking for a plot?", "స్థలం కావాలా?")}
+          </h2>
+          <Link className="textlink" to="/lands">
+            {t("View all plots", "అన్ని స్థలాలు")} <ArrowRight />
           </Link>
         </div>
-        <Cards items={featured.slice(0, 6)} />
-        {featured.some((p) => p.is_demo) && (
-          <p className="small mt-5">
+        <div className="plotFilters">
+          {["", "Buy", "Resale", "Rent"].map((key, i) => (
+            <button
+              key={key}
+              aria-pressed={intent === key}
+              onClick={() => setIntent(key)}
+            >
+              {t(
+                ["All plots", "For sale", "Resale", "For rent"][i],
+                ["అన్నీ", "అమ్మకం", "పునర్విక్రయం", "అద్దె"][i],
+              )}
+            </button>
+          ))}
+          <Link to="/sell">
+            {t("Sell your plot", "స్థలం అమ్మండి")} <ArrowUpRight size={16} />
+          </Link>
+        </div>
+        {visible.length > 0 && <Cards items={visible.slice(0, 6)} />}
+        <div className="plotRequest">
+          <p>
+            {!visible.length
+              ? t(
+                  "No plots match this selection. Tell us what you need and we’ll check with owners.",
+                  "ఈ ఎంపికకు స్థలాలు లేవు. మీ అవసరం చెబితే యజమానులను సంప్రదిస్తాం.",
+                )
+              : !real.length
+                ? t(
+                    "These examples use sample prices and photos. Ask about current availability in your area.",
+                    "ఇవి నమూనా ధరలు, చిత్రాలు. మీ ప్రాంతంలో లభ్యత గురించి అడగండి.",
+                  )
+                : t(
+                    "Need a different size, location or price? Tell us what to look for.",
+                    "వేరే కొలత, ప్రాంతం లేదా ధర కావాలా? మాకు చెప్పండి.",
+                  )}
+          </p>
+          <button className="btn" onClick={() => ask(intent || "Buy")}>
+            {t("Send enquiry", "విచారణ పంపండి")} <ArrowRight />
+          </button>
+        </div>
+      </section>
+      <Portfolio />
+      <Advantages />
+      <Founder />
+      <section className="wrap block split">
+        <div>
+          <div className="eyebrow">{t("Loan Assistance")}</div>
+          <h2>
             {t(
-              "Demo listings feature representative images.",
-              "చిత్రాలు నమూనా కోసం మాత్రమే.",
+              "Funding for buyers and sellers",
+              "కొనుగోలుదారులు, విక్రేతలకు రుణ సహాయం",
+            )}
+          </h2>
+        </div>
+        <div>
+          <p>
+            {t(
+              "If either party needs funds, we can discuss a loan-assisted deal and coordinate payment dates, paperwork and registration. Funding depends on agreed terms, eligibility and approval.",
+              "ఇరుపక్షాల్లో ఎవరికైనా నిధులు అవసరమైతే రుణ సహాయం, చెల్లింపు తేదీలు, పత్రాలు, రిజిస్ట్రేషన్ సమన్వయం చేస్తాం. రుణం ఒప్పందం, అర్హత, ఆమోదంపై ఆధారపడి ఉంటుంది.",
             )}
           </p>
-        )}
-      </section>
-      <section className="wash" id="services">
-        <div className="wrap block">
-          <div className="eyebrow">{t("Services")}</div>
-          <h2>
-            {t("Every property journey starts here.", "మీ ఆస్తి ప్రయాణం ఇక్కడే మొదలు.")}
-          </h2>
-          <Reveal className="services">
-            {services.map(([Icon, title, te, desc, dt, url]) => (
-              <Link key={title} to={url}>
-                <Icon className="serviceIcon" aria-hidden="true" />
-                <ArrowUpRight className="serviceArrow" aria-hidden="true" />
-                <h3>{t(title, te)}</h3>
-                <p>{t(desc, dt)}</p>
-              </Link>
-            ))}
-          </Reveal>
-        </div>
-      </section>
-      <Founder />
-      {!!data.completed_deals.length && <Deals />}
-      <section className="wrap block regions">
-        <h2>
-          {t("Explore Hyderabad by location.", "ప్రాంతాల వారీగా ఆస్తులు చూడండి.")}
-        </h2>
-        <div>
-          {Object.entries(regions).map(([name, list], i) => (
-            <Link
-              className="photo"
-              key={name}
-              to={"/properties?location=" + encodeURIComponent(name)}
-            >
-              <img
-                src={"/" + [7, 5, 9, 6, 2][i] + ".webp"}
-                loading="lazy"
-                alt=""
-              />
-              <div>
-                <h3>{t(name)}</h3>
-                {list.map((x) => t(x)).join(" · ")}
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section className="tinted">
-        <div className="wrap block split">
-          <div>
-            <div className="eyebrow">{t("Loan Assistance")}</div>
-            <h2>
-              {t(
-                "Your dream property, with flexible financing possibilities.",
-                "మీ కలల ఆస్తికి రుణ అవకాశాలు.",
-              )}
-            </h2>
-          </div>
-          <div>
-            <p>
-              {t(
-                "Explore loan-assisted property deals and financing guidance based on your eligibility and property requirements.",
-                "మీ అర్హత, అవసరాలకు అనుగుణంగా రుణ అవకాశాలు తెలుసుకోండి.",
-              )}
-            </p>
-            <Link className="btn mt-6" to="/loan-assistance">
-              {t("Estimate your EMI", "వాయిదా లెక్కించండి")}
-              <ArrowRight />
+          <div className="buttons mt-6">
+            <button className="btn" onClick={() => ask("Loan enquiry")}>
+              {t("Loan enquiry")}
+            </button>
+            <Link className="textlink" to="/loan-assistance">
+              {t("How it works", "వివరాలు")} <ArrowRight />
             </Link>
           </div>
         </div>

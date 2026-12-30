@@ -24,7 +24,7 @@ const fields: [string, string, (string | string[])?][] = [
   ["contact", "Preferred contact method", ["Call", "WhatsApp", "Email"]],
 ];
 export default function Sell() {
-  const { t, te } = useSite(),
+  const { t, te, ask } = useSite(),
     [q] = useSearchParams(),
     [photos, set] = useState<string[]>([]),
     [step, go] = useState(0),
@@ -56,7 +56,11 @@ export default function Sell() {
           "Have a property to sell? Let's find the right buyer.",
           "ఆస్తి అమ్మాలనుకుంటున్నారా? సరైన కొనుగోలుదారుని వెతుకుదాం.",
         )}
-      />
+      >
+        <button className="textlink mt-4" onClick={() => ask(r.intent)}>
+          {t("Prefer a quick enquiry?", "ముందుగా మాట్లాడాలా?")}
+        </button>
+      </Head>
       {ref ? (
         <>
           <Confirmation id={ref} />

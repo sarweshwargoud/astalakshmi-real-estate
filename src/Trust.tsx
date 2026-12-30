@@ -39,8 +39,8 @@ const benefits: Card[] = [
     MapPinned,
     ["Local knowledge", "స్థానిక పరిజ్ఞానం"],
     [
-      "Compare plot sizes, road access and nearby landmarks across Hyderabad’s neighbourhoods.",
-      "హైదరాబాద్‌లోని వివిధ ప్రాంతాల్లో ప్లాట్ల కొలతలు, రహదారులు, సమీప ప్రదేశాలను పోల్చండి.",
+      "Compare plot sizes, road access and nearby landmarks in South Hyderabad and around Bharat Future City.",
+      "దక్షిణ హైదరాబాద్, భారత్ ఫ్యూచర్ సిటీ పరిసరాల్లో ప్లాట్ల కొలతలు, రహదారులు, సమీప ప్రదేశాలను పోల్చండి.",
     ],
   ],
   [

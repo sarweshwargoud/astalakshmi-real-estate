@@ -39,9 +39,7 @@ export function BrandHeading({ te }: { te: boolean }) {
         <span>{te ? "ఇన్‌ఫ్రా డెవలపర్స్" : "Infra Developers"}</span>
       </h1>
       <div className="brandTagline">
-        {te
-          ? "మీ స్థలం. మీ ఇల్లు. మీ భవిష్యత్తు."
-          : "Your Land. Your Home. Your Future."}
+        {te ? "మీ ఆస్తి. మా ప్రాధాన్యం." : "Your Property. Our Priority."}
       </div>
     </div>
   );
@@ -148,13 +146,18 @@ export function InstagramLink() {
     : "https://www.instagram.com/explore/search/keyword/?q=" +
       encodeURIComponent(officeDefaults.officeName);
   return (
-    <a className="instagramLink" href={profile} target="_blank" rel="noreferrer">
+    <a
+      className="instagramLink"
+      href={profile}
+      target="_blank"
+      rel="noreferrer"
+    >
       <SocialIcon icon={faInstagram} />
       <span>{t("Follow us on Instagram", "Instagramలో మమ్మల్ని అనుసరించండి")}</span>
     </a>
   );
 }
-export function Actions({ p }: { p?: Property }) {
+export function Actions({ p, layout }: { p?: Property; layout?: boolean }) {
   const { ask, t, contact } = useSite();
   return (
     <>
@@ -166,7 +169,19 @@ export function Actions({ p }: { p?: Property }) {
         <WhatsApp />
         WhatsApp
       </button>
-      <button className="btn" onClick={() => ask("Request Callback", p)}>
+      <button
+        className="btn"
+        onClick={() =>
+          ask(
+            layout
+              ? "Check plot availability"
+              : p
+                ? "Property enquiry"
+                : "Request Callback",
+            p,
+          )
+        }
+      >
         {t("Enquire", "విచారించండి")}
       </button>
     </>

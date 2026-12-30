@@ -394,7 +394,7 @@
   text-align: center;
   display: grid;
   place-items: center;
-  min-height: clamp(490px, 72svh, 870px);
+  min-height: clamp(385px, 48svh, 575px);
   padding: 60px 0;
 }
 .projectBanner .btn.ghost {
@@ -408,7 +408,7 @@
   object-position: 50% 33%;
 }
 .projectBanner h1 {
-  font-size: clamp(76px, 9vw, 168px);
+  font-size: clamp(64px, 6.3vw, 116px);
   font-weight: 500;
   margin: 18px auto;
 }
@@ -807,63 +807,8 @@
     width: 15px;
   }
 }
-.printStage {
-  position: absolute;
-  right: 8%;
-  width: 40%;
-  top: 5%;
-  bottom: 21%;
-  pointer-events: none;
-  display: grid;
-  place-items: center;
-}
-.printStage img {
-  position: absolute;
-  max-height: 100%;
-  max-width: 100%;
-  opacity: 0;
-  padding: 7px;
-  background: #fff;
-  border-radius: 3px;
-  box-shadow: 0 16px 58px #31211240;
-  transition:
-    opacity 0.65s ease,
-    transform 0.85s cubic-bezier(0.18, 0.76, 0.26, 1);
-  transform: translateY(20px) rotate(1deg) scale(0.95);
-}
-.printStage img.front {
-  opacity: 1;
-  transform: translateY(0) rotate(-1.5deg) scale(1);
-  transition-delay: 0.13s;
-}
-.projectScene img:nth-child(n + 2) {
-  filter: blur(10px) saturate(0.45);
-  scale: 1.1;
-}
-.projectScene img.show:nth-child(n + 2) {
-  scale: 1.16;
-}
-.projectHero.isPlan .layoutPeek {
-  border-color: var(--rule);
-}
-.projectHero.isPlan .layoutPeek img {
-  object-fit: contain;
-  background: var(--surface);
-}
 .projectHero .layoutPeek {
   position: relative;
-}
-.isPlan .printStage {
-  pointer-events: auto;
-  cursor: zoom-in;
-  z-index: 1;
-}
-.printStage:focus-visible {
-  outline: 2px solid var(--accent);
-}
-.printStage:hover img.front {
-  transform: rotate(0) scale(1.02);
-  transition-delay: 0s;
 }
 .projectPager button[aria-label="Pause slideshow"] svg {
   fill: currentColor;
@@ -887,12 +832,12 @@
 }
 @media (max-width: 920px) {
   .projectHero {
-    --hero-overlay: linear-gradient(90deg, #fffcf8 0%, #fffcf8eb 40%, #fffcf819 87%);
-  }
-  .printStage {
-    right: 4%;
-    width: 39%;
-    bottom: 26%;
+    --hero-overlay: linear-gradient(
+      90deg,
+      #fffcf8 0%,
+      #fffcf8eb 40%,
+      #fffcf819 87%
+    );
   }
   .projectHero .heroBody p {
     max-width: 52%;
@@ -938,9 +883,7 @@
   .projectHero h1 > span + span {
     max-width: none;
   }
-  .projectScene,
-  .printStage,
-  .wideIntro {
+  .projectScene {
     display: none;
   }
   .compactIntro {
@@ -1009,20 +952,6 @@
     height: 100%;
     object-position: center 42%;
   }
-  .isPlan .layoutPeek picture:before {
-    content: "";
-    position: absolute;
-    inset: -15%;
-    background: var(--preview) center/cover;
-    filter: blur(14px) saturate(0.55);
-    opacity: 0.48;
-    z-index: -1;
-  }
-  .projectHero.isPlan .layoutPeek picture img {
-    background: transparent;
-    padding: 10px;
-    filter: drop-shadow(0 2px 9px #39271033);
-  }
   .layoutPeek > svg {
     position: absolute;
     top: 12px;
@@ -1084,18 +1013,16 @@
   .progressRail i {
     display: none;
   }
-  .projectHero + .projectFigures .wrap {
+  .homeFigures .wrap {
     padding: 22px 0;
     align-items: flex-start;
   }
-  .projectHero + .projectFigures .wrap > div:last-child {
-    flex: 1.42;
-  }
-  .projectHero + .projectFigures span {
+
+  .homeFigures span {
     font-size: clamp(23px, 6.8vw, 36px);
     white-space: nowrap;
   }
-  .projectHero + .projectFigures b {
+  .homeFigures b {
     display: block;
     text-transform: none;
     font-size: clamp(10px, 2.75vw, 13px);
@@ -1122,5 +1049,234 @@
   .projectScene img,
   .printStage img {
     transition: none;
+  }
+}
+
+.serviceRibbon {
+  background: #3c4820;
+  color: #fff9e7;
+  display: flex;
+  align-items: center;
+  min-height: clamp(48px, 4vw, 64px);
+}
+.ribbonWindow {
+  flex: 1;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 3%,
+    black 94%,
+    transparent
+  );
+}
+.ribbonTrack,
+.ribbonTrack ul,
+.ribbonTrack li {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ribbonTrack {
+  width: max-content;
+  min-width: 200%;
+  animation: ribbonSlide 42s linear infinite;
+}
+.ribbonTrack ul {
+  min-width: 50%;
+  justify-content: space-around;
+}
+.ribbonTrack li {
+  white-space: nowrap;
+  text-transform: uppercase;
+  font-size: clamp(11px, 0.87vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.ribbonTrack li span {
+  margin: 0 clamp(25px, 3.25vw, 64px);
+  color: #e4c363;
+  font-size: 15px;
+}
+:lang(te) .ribbonTrack li {
+  letter-spacing: 0.04em;
+  font-size: 14px;
+}
+.serviceRibbon button {
+  order: -1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 44px;
+  color: #f6d989;
+}
+.serviceRibbon button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -5px;
+}
+.serviceRibbon[data-paused="true"] .ribbonTrack {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .ribbonWindow:hover .ribbonTrack {
+    animation-play-state: paused;
+  }
+}
+@keyframes ribbonSlide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ribbonWindow {
+    mask-image: none;
+    padding-inline: 16px;
+    overflow-x: auto;
+  }
+  .ribbonTrack {
+    animation: none;
+    min-width: 100%;
+  }
+  .ribbonTrack ul[aria-hidden="true"] {
+    display: none;
+  }
+}
+.areaNote {
+  margin-top: 14px;
+  max-width: 68ch;
+}
+
+.plotSales {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: clamp(22px, 5vw, 80px);
+  padding-block: clamp(36px, 4.5vw, 76px);
+}
+.plotSales h2 {
+  font-size: clamp(34px, 3.2vw, 60px);
+  margin: 14px 0;
+}
+.plotSales p {
+  line-height: 1.65;
+}
+.plotInterest {
+  padding: clamp(18px, 2vw, 36px);
+  border-radius: 14px;
+  background: var(--wash);
+}
+.plotInterest p {
+  margin: 14px 0 20px;
+}
+.plotInterest .propertyContact {
+  margin: 22px 0 0;
+  flex-wrap: wrap;
+}
+.plotInterest .propertyContact > * {
+  padding-inline: 12px;
+}
+.examplePlot,
+.soldPlots li {
+  margin-top: 20px;
+  border: 1px solid var(--rule);
+  padding: 15px;
+  border-radius: 12px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.examplePlot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.examplePlot span {
+  display: block;
+  font-weight: 750;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.examplePlot strong,
+.soldPlots strong {
+  display: block;
+  font-size: 17px;
+  margin-block: 4px;
+}
+.examplePlot p,
+.soldPlots p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+.plotCrop {
+  flex: 0 0 28%;
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.plotCrop img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1000%;
+  max-width: none;
+  height: auto;
+}
+.planCaption {
+  text-align: center;
+  color: var(--accent);
+  background: var(--wash);
+  padding: 15px;
+  font-weight: 700;
+}
+.planEnquiry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.planEnquiry .btn {
+  min-height: 40px;
+  flex: none;
+}
+@media (max-width: 1000px) {
+  .plotSales {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 740px) {
+  .plotInterest .buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .plotInterest .propertyContact {
+    gap: 6px;
+  }
+  .plotInterest .propertyContact > * {
+    padding-inline: 3px;
+  }
+  .plotInterest .propertyContact strong {
+    font-size: clamp(10px, 3.1vw, 14px);
+  }
+  .examplePlot {
+    gap: 12px;
+    padding: 10px;
+  }
+  .examplePlot strong {
+    font-size: 15px;
+  }
+  .planEnquiry {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .projectBanner {
+    padding: 42px 0 70px;
   }
 }

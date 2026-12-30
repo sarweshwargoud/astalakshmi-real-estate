@@ -1,3 +1,4 @@
+import { projects, art } from "./projects";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -127,8 +128,15 @@ function Editor({
   const settings = table === "business_settings",
     tx = table === "transactions",
     submission = table === "property_submissions";
+  const layout =
+    table === "completed_deals"
+      ? projects.find((p) => p.name === r.layoutName)
+      : undefined;
   const save = async () => {
     const record = { ...r };
+    if (layout && !record.plotNumber?.trim())
+      throw Error("Enter the plot number from the completed sale.");
+
     if (
       table === "properties" &&
       record.published &&
@@ -147,7 +155,7 @@ function Editor({
         (x: Row) => x.id === r.transaction_id && x.model === "Owned resale",
       )
     )
-      throw Error("Commission applies only to brokerage transactions.");
+      throw Error("Commission applies only to assisted sales.");
     if (
       table === "enquiries" &&
       r.status === "Site Visit Scheduled" &&
@@ -162,7 +170,9 @@ function Editor({
     const uploads = settings
       ? assets.map((k) => r[k])
       : !submission
-        ? photos
+        ? layout && !photos.length
+          ? [art(layout.cover)]
+          : photos
         : [];
     if (!submission && !settings && r.images) record.images = [];
     if (uploads.join("").length > 4000000)
@@ -236,12 +246,25 @@ function Editor({
         {table === "transaction_payments" && (
           <p className="note">
             Record only payments after the booking advance. Sale instalments
-            reduce the balance. Received commission counts toward brokerage
+            reduce the balance. Received commission counts toward service
             income.
           </p>
         )}
         <div className="formGrid">
+          {layout && (
+            <p className="note full">
+              Publish one confirmed plot per record. Only the plot number, area,
+              month and public summary appear on the layout page. Do not include
+              customer details.
+            </p>
+          )}
           {fields[table].map(([key, label, type = "text", required]) => {
+            if (table === "completed_deals") {
+              if (key === "plotNumber" && !layout) return null;
+              if (layout && ["month", "area", "summary"].includes(key))
+                required = false;
+              if (layout && key === "plotNumber") required = true;
+            }
             if (
               tx &&
               (r.model === "Owned resale"
@@ -255,7 +278,18 @@ function Editor({
               value: r[key] ?? "",
               onChange: (e: any) => {
                 const val = e.target.value;
-                set({ ...r, [key]: type === "property" && !val ? null : val });
+                if (key === "layoutName" && val) {
+                  set({
+                    ...r,
+                    layoutName: val,
+                    kind: "Residential plot",
+                    location: "Kongara Kalan",
+                  });
+                } else
+                  set({
+                    ...r,
+                    [key]: type === "property" && !val ? null : val,
+                  });
               },
             };
             return (
@@ -282,7 +316,9 @@ function Editor({
                   <select {...props}>
                     <option value="">Select</option>
                     {type.map((v) => (
-                      <option key={v}>{v}</option>
+                      <option key={v} value={v}>
+                        {v === "Brokerage" ? "Assisted sale" : v}
+                      </option>
                     ))}
                   </select>
                 ) : type === "property" || type === "transaction" ? (
@@ -480,7 +516,16 @@ export default function Admin() {
       </div>
     );
   const rows: Row[] = (d[table] || []).filter((r: Row) =>
-    [summary(r), r.phone, r.email, r.location, r.status, r.id]
+    [
+      summary(r),
+      r.phone,
+      r.email,
+      r.location,
+      r.status,
+      r.id,
+      r.layoutName,
+      r.plotNumber,
+    ]
       .join(" ")
       .toLowerCase()
       .includes(query.toLowerCase()),
@@ -573,7 +618,16 @@ export default function Admin() {
                         <button key={r.id} onClick={() => editRow(r)}>
                           <b>{r.name}</b>
                           <p>
-                            {r.service} · {r.location}
+                            {[
+                              r.service,
+                              r.plotNumber && "Plot " + r.plotNumber,
+                              d.properties.find(
+                                (p: Row) => p.id === r.property_id,
+                              )?.title,
+                              r.location,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </p>
                           {r.phone}
                           <p>{r.follow?.replace("T", " ")}</p>
@@ -591,6 +645,10 @@ export default function Admin() {
                       <p>
                         {[
                           r.action,
+                          r.layoutName,
+                          r.plotNumber && "Plot " + r.plotNumber,
+                          r.role,
+                          r.preferred,
                           r.location,
                           r.kind,
                           r.status,
@@ -644,7 +702,7 @@ function LinkBrand() {
     <a href="/" className="logo">
       <img src="/mark.svg" alt="" />
       <span>
-        ASHTALAKSHMI{" "}<small>INFRA DEVELOPERS</small>
+        ASHTALAKSHMI <small>INFRA DEVELOPERS</small>
       </span>
     </a>
   );

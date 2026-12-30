@@ -4,6 +4,14 @@ export type Project = {
   slug: string;
   name: string;
   developer: string;
+  // Illustrative references measured on the developer plan, never transaction data.
+  example: {
+    number: number;
+    area: number;
+    dimensions: string;
+    x: number;
+    y: number;
+  };
   plots: number;
   area: number;
   surveys: string;
@@ -31,6 +39,13 @@ export const projects: Project[] = [
     slug: "sv-botanica",
     name: "SV Botanica",
     developer: "SV Infra",
+    example: {
+      number: 182,
+      area: 228,
+      dimensions: "57 × 36 ft",
+      x: 76.55,
+      y: 21.25,
+    },
     plots: 201,
     area: 90203,
     surveys: "361, 362, 363, 364, 365, 366",
@@ -87,6 +102,13 @@ export const projects: Project[] = [
     slug: "hyde-park",
     name: "Hyde Park",
     developer: "Prakruti Avenues",
+    example: {
+      number: 78,
+      area: 272,
+      dimensions: "68 × 36 ft",
+      x: 56.2,
+      y: 87.96,
+    },
     plots: 136,
     area: 57721.2,
     surveys: "355/P, 358/P",

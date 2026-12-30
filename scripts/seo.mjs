@@ -6,10 +6,10 @@ const { SITE_URL, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = {
   ...process.env,
 };
 const routes = {
-  "": "Hyderabad Real Estate Reseller",
-  projects: "Plotted projects in Kongara Kalan",
-  "projects/sv-botanica": "SV Botanica · Kongara Kalan",
-  "projects/hyde-park": "Hyde Park · Kongara Kalan",
+  "": "Properties in South Hyderabad & Bharat Future City",
+  projects: "Completed plot sales in Kongara Kalan",
+  "projects/sv-botanica": "SV Botanica · Completed plot sales",
+  "projects/hyde-park": "Hyde Park · Completed plot sales",
   properties: "Residential properties in Hyderabad",
   buy: "Buy a property",
   sell: "List your property",
@@ -58,13 +58,13 @@ for (const [path, name] of Object.entries(routes)) {
       name +
         " · " +
         (settings.seoDescription ||
-          "Consult Tulla Dananjay Goud for plots, homes and land across Hyderabad."),
+          "Consult Tulla Dananjay Goud to buy, sell, resell or rent land, plots, flats and homes in South Hyderabad and around Bharat Future City."),
   );
   const image =
     p?.data.images?.[0] ||
     (path === "projects/hyde-park"
       ? "/projects/hyde-streets.webp"
-      : "/projects/entrance.webp");
+      : path === "projects/sv-botanica" ? "/projects/entrance.webp" : "/8.webp");
   const dir = "dist/" + path;
   mkdirSync(dir, { recursive: true });
   let result = html

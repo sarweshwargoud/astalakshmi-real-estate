@@ -1,4 +1,3 @@
-import { projects } from "./projects";
 import { useState } from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,19 +23,18 @@ export function Confirmation({ id }: { id: string }) {
 export function Enquiry({
   service,
   p,
-  project,
-  chooseProject,
+  reference,
 }: {
   service: string;
   p?: Property;
-  project?: string;
-  chooseProject?: boolean;
+  reference?: string;
 }) {
   const { t } = useSite(),
     [ref, done] = useState(""),
     { busy, error, run } = useBusy(),
     loan = service === "Loan enquiry",
-    visit = service === "Schedule Visit";
+    visit = service === "Schedule Visit",
+    checkPlot = service === "Check plot availability";
   const table = loan ? "loan_enquiries" : "enquiries";
   const {
     register,
@@ -46,9 +44,13 @@ export function Enquiry({
     resolver: zodResolver(intake[table]) as unknown as Resolver<Row>,
     defaultValues: {
       ...(!loan && { service }),
-      ...(p && { location: p.location, property_id: p.id }),
-      ...((project || chooseProject) && {
-        location: project ? project + " · Kongara Kalan" : "Kongara Kalan",
+      ...(p && {
+        location: p.location,
+        property_id: p.id,
+        ...(loan && { preferred: p.title }),
+      }),
+      ...(reference && {
+        location: reference + ", Kongara Kalan",
       }),
     },
   });
@@ -57,7 +59,11 @@ export function Enquiry({
     label: string,
     type: string | string[] = "text",
   ) => (
-    <label className={type === "textarea" ? "full" : ""}>
+    <label
+      className={
+        type === "textarea" || (visit && p && key === "visit") ? "full" : ""
+      }
+    >
       {t(label)}
       {Array.isArray(type) ? (
         <select {...register(key)}>
@@ -103,66 +109,40 @@ export function Enquiry({
           {p.title} · {t(p.location)}
         </b>
       )}
-      {(chooseProject || project) && (
+      {reference && (
         <p>
-          {t(
-            "Kongara Kalan · Select a project and include any plot numbers in your message.",
-            "కొంగర కలాన్ · ప్రాజెక్ట్ ఎంచుకుని మీకు నచ్చిన ప్లాట్ల సంఖ్యలు సందేశంలో రాయండి.",
-          )}
+          {reference} · {t("Kongara Kalan")}
         </p>
       )}
       <DemoNote />
       <div className="formGrid">
         {field("name", "Full name")}
         {field("phone", "Mobile number", "tel")}
-        {field("email", "Email (optional)", "email")}
         {loan ? (
           <>
-            {field("preferred", "Preferred property")}
-            {field("amount", "Required loan amount", "number")}
-            {field("employment", "Employment category", [
-              "Salaried",
-              "Self-employed",
-              "Other",
-            ])}
-            {field("callback", "Preferred callback time")}
+            {field("role", "I am a", ["Buyer", "Seller"])}
+            {field("amount", "Amount needed (optional)", "number")}
           </>
+        ) : visit ? (
+          field("visit", "Visit date and time (IST)", "datetime-local")
         ) : (
-          <>
-            {visit
-              ? field("visit", "Visit date and time (IST)", "datetime-local")
-              : field("service", "Interested service", [
-                  ...new Set([
-                    service,
-                    "Buy",
-                    "Sell",
-                    "Resale",
-                    "Rent",
-                    "Property Consultation",
-                    "Request Callback",
-                  ]),
-                ])}
-            {chooseProject || project ? (
-              <label>
-                {t("Project", "ప్రాజెక్ట్")}
-                <select {...register("location")}>
-                  <option value="Kongara Kalan">
-                    {t("Both projects", "రెండు ప్రాజెక్టులు")}
-                  </option>
-                  {projects.map((x) => (
-                    <option key={x.slug} value={x.name + " · Kongara Kalan"}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              field("location", "Preferred location")
-            )}
-            {field("budget", "Budget")}
-            {field("message", "Message", "textarea")}
-          </>
+          !p &&
+          !reference &&
+          field("service", "Interested service", [
+            ...new Set([
+              service,
+              "Buy",
+              "Sell",
+              "Resale",
+              "Rent",
+              "Property Consultation",
+              "Request Callback",
+            ]),
+          ])
         )}
+        {checkPlot && field("plotNumber", "Plot number (optional)")}
+        {!p && !reference && !loan && field("location", "Location (optional)")}
+        {field("message", "Message (optional)", "textarea")}
         <input
           hidden
           tabIndex={-1}

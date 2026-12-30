@@ -1,3 +1,4 @@
+import { projects } from "./projects";
 import { officeDefaults } from "./office";
 import { kinds, units, docs, type Row } from "./domain";
 export const sections: Record<string, string> = {
@@ -89,6 +90,10 @@ export const fields: Record<string, Field[]> = {
     ["lng", "Longitude", "coord"],
     ...details,
     ["descriptionTe", "Description in Telugu", "textarea"],
+    ["reasons", "Why choose this property?", "textarea"],
+    ["reasonsTe", "Reasons in Telugu", "textarea"],
+    ["outlook", "Future use and local plans (include sources)", "textarea"],
+    ["outlookTe", "Future use in Telugu", "textarea"],
     ["furnishing", "Furnishing"],
     ["parking", "Parking"],
     ["amenities", "Amenities"],
@@ -125,6 +130,7 @@ export const fields: Record<string, Field[]> = {
     ["status", "Stage", pipeline],
     ...contactFields,
     ["service", "Service"],
+    ["plotNumber", "Plot number requested"],
     ["location", "Location"],
     ["budget", "Budget"],
     ["message", "Message", "textarea"],
@@ -156,7 +162,10 @@ export const fields: Record<string, Field[]> = {
       ],
     ],
     ...contactFields,
+    ["role", "Enquiring as", ["Buyer", "Seller"]],
     ["preferred", "Property"],
+    ["location", "Location"],
+    ["message", "Message", "textarea"],
     money("amount", "Requested"),
     ["employment", "Employment"],
     ["callback", "Preferred time"],
@@ -216,6 +225,8 @@ export const fields: Record<string, Field[]> = {
     notes,
   ],
   completed_deals: [
+    ["layoutName", "Layout for a past plot sale", projects.map((p) => p.name)],
+    ["plotNumber", "Sold plot number"],
     property,
     kind,
     location,

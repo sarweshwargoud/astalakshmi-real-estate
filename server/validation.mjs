@@ -18,6 +18,7 @@ export const intake = {
       service: required,
       location: line.optional(),
       budget: line.optional(),
+      plotNumber: line.optional(),
       message: z.string().max(2200).optional(),
       property_id: z.string().uuid().optional(),
       visit: line.optional(),
@@ -28,12 +29,21 @@ export const intake = {
         (!!x.visit && Date.parse(x.visit + "+05:30") > Date.now()),
       { path: ["visit"], message: "Choose a future time in IST" },
     ),
-  loan_enquiries: base.extend({
-    preferred: required,
-    amount: money,
-    employment: required,
-    callback: required,
-  }),
+  loan_enquiries: base
+    .extend({
+      role: z.enum(["Buyer", "Seller"]).optional(),
+      preferred: line.optional(),
+      amount: z.preprocess((v) => (v === "" ? undefined : v), money.optional()),
+      employment: line.optional(),
+      callback: line.optional(),
+      property_id: z.string().uuid().optional(),
+      location: line.optional(),
+      message: z.string().max(2200).optional(),
+    })
+    .refine(
+      (x) => x.role || (x.preferred && x.amount && x.employment && x.callback),
+      { path: ["role"] },
+    ),
   property_submissions: base
     .extend({
       kind: z.enum([
@@ -44,6 +54,7 @@ export const intake = {
         "Open land",
         "Commercial property",
         "Rental house",
+        "Flat",
       ]),
       intent: z.enum(["Sell", "Resale", "Rent"]),
       location: required,

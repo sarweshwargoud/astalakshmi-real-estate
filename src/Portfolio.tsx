@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Download,
   Expand,
   MapPin,
   Minus,
@@ -16,22 +15,24 @@ import {
 } from "lucide-react";
 import {
   art,
-  brochure,
   fmt,
   projects,
   projectPath,
   type Project,
   type Plate,
 } from "./projects";
+import { availablePlots } from "./domain";
 import { BrandHeading, Modal, Reveal, useSite } from "./shared";
 
 export function Viewer({
   slides,
   initial = 0,
+  enquire,
   close,
 }: {
   slides: Plate[];
   initial?: number;
+  enquire?: () => void;
   close: () => void;
 }) {
   const { t } = useSite(),
@@ -85,6 +86,19 @@ export function Viewer({
           style={{ height: scale * 100 + "%", width: scale * 100 + "%" }}
         />
       </div>
+      {enquire && i === 0 && (
+        <div className="planEnquiry">
+          <span>
+            {t(
+              "Choose a plot number and ask us to check with its owner.",
+              "ప్లాట్ నంబరు ఎంచుకోండి. యజమానితో లభ్యత తెలుసుకుంటాం.",
+            )}
+          </span>
+          <button className="btn" onClick={enquire}>
+            {t("Check plot availability")} <ArrowRight />
+          </button>
+        </div>
+      )}
       <div className="viewControls">
         <button
           className="icon"
@@ -153,33 +167,29 @@ function Counter({ number }: { number: number }) {
   return <span ref={ref}>{reduced ? fmt(number) : "0"}</span>;
 }
 export function Figures({ project }: { project?: Project }) {
-  const { t } = useSite();
-  const list = project ? [project] : projects;
-  const figures: [number, string][] = [
-    ...(project
-      ? []
-      : [
-          [projects.length, t("Plotted projects", "లేఅవుట్లు")] as [
-            number,
-            string,
-          ],
-        ]),
-    [list.reduce((n, p) => n + p.plots, 0), t("Plots on plan", "పటంలో ప్లాట్లు")],
-    [
-      list.reduce((n, p) => n + p.area, 0),
-      t("Layout area · sq. yd.", "మొత్తం విస్తీర్ణం · చ. గజాలు"),
-    ],
-    ...(project
-      ? [
-          [
-            project.surveys.split(",").length,
-            t("Survey numbers", "సర్వే నంబర్లు"),
-          ] as [number, string],
-        ]
-      : []),
-  ];
+  const { t, properties } = useSite();
+  const plots = availablePlots(properties);
+  const live = plots.filter((p) => !p.is_demo);
+  const figures: [number, string][] = project
+    ? [
+        [project.plots, t("Plots on plan", "పటంలో ప్లాట్లు")],
+        [project.area, t("Layout area · sq. yd.", "మొత్తం విస్తీర్ణం · చ. గజాలు")],
+        [project.surveys.split(",").length, t("Survey numbers", "సర్వే నంబర్లు")],
+      ]
+    : [
+        [
+          live.length || plots.length,
+          !live.length && plots.length
+            ? t("Sample plots", "నమూనా స్థలాలు")
+            : t("Listed plots", "జాబితాలో స్థలాలు"),
+        ],
+        [4, t("Property services", "ఆస్తి సేవలు")],
+        [projects.length, t("Layouts with past sales", "అమ్మకాలు జరిగిన లేఅవుట్లు")],
+      ];
   return (
-    <section className="projectFigures">
+    <section
+      className={project ? "projectFigures" : "projectFigures homeFigures"}
+    >
       <div className="wrap">
         {figures.map(([n, label], index) => (
           <div key={index}>
@@ -192,13 +202,68 @@ export function Figures({ project }: { project?: Project }) {
   );
 }
 const slides = [
-  { project: projects[0], file: "entrance" },
-  { project: projects[0], file: "botanica-streets" },
-  { project: projects[1], file: "hyde-streets" },
-];
+  { file: "/8.webp", title: ["Plots for sale", "అమ్మకానికి స్థలాలు"], to: "/lands" },
+  {
+    file: "/6.webp",
+    title: ["Resale plots", "పునర్విక్రయం"],
+    to: "/resale?type=All+plots",
+  },
+  { file: "/7.webp", title: ["List property", "ఆస్తి నమోదు"], to: "/sell" },
+] as const;
 const duration = 5600;
+function ServiceRibbon() {
+  const { t } = useSite();
+  const reduced = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const items = [
+    t("Buy property", "కొనుగోలు"),
+    t("Sell property", "అమ్మకం"),
+    t("Resale"),
+    t("Rent"),
+    t("Land & plots", "భూములు, ప్లాట్లు"),
+    t("Flats & homes", "ఫ్లాట్లు, ఇళ్లు"),
+    t("Loan Assistance"),
+    t("Registration support", "రిజిస్ట్రేషన్ సహాయం"),
+    t("South Hyderabad"),
+    t("Bharat Future City"),
+  ];
+  return (
+    <section
+      className="serviceRibbon"
+      aria-label={t("Services")}
+      data-paused={paused}
+    >
+      <div className="ribbonWindow" tabIndex={reduced ? 0 : undefined}>
+        <div className="ribbonTrack">
+          {[0, 1].map((copy) => (
+            <ul key={copy} aria-hidden={copy === 1}>
+              {items.map((item) => (
+                <li key={item}>
+                  {item}
+                  <span aria-hidden="true">✦</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+      {!reduced && (
+        <button
+          aria-label={
+            paused
+              ? t("Play service strip", "సేవల పట్టీని కదిలించండి")
+              : t("Pause service strip", "సేవల పట్టీని ఆపండి")
+          }
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? <Play size={16} /> : <Pause size={16} />}
+        </button>
+      )}
+    </section>
+  );
+}
 export function ProjectHero() {
-  const { t, cfg, te } = useSite(),
+  const { t, cfg, te, ask } = useSite(),
     reduced = useReducedMotion();
   const projectHeadline = [
     t(cfg.headline || "", cfg.headlineTe),
@@ -208,13 +273,12 @@ export function ProjectHero() {
     .join(" ");
   const [i, set] = useState(0),
     [playing, play] = useState(true),
-    [viewer, view] = useState(false),
     [hidden, hide] = useState(document.hidden);
   const ref = useRef<HTMLElement>(null),
     seen = useInView(ref, { amount: 0.2 }),
     touch = useRef(0);
-  const active = playing && !reduced && !viewer && !hidden && seen;
-  const { project: p } = slides[i];
+  const active = playing && !reduced && !hidden && seen;
+  const slide = slides[i];
   const change = (delta: number) =>
     set((x) => (x + delta + slides.length) % slides.length);
   useEffect(() => {
@@ -230,11 +294,11 @@ export function ProjectHero() {
   return (
     <>
       <section
-        className={"hero projectHero" + (i ? " isPlan" : "")}
+        className="hero projectHero"
         ref={ref}
         data-slide={i + 1}
         aria-roledescription="carousel"
-        aria-label={t("Project layouts", "లేఅవుట్లు")}
+        aria-label={t("Property services", "ఆస్తి సేవలు")}
         onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           const dx = touch.current - e.changedTouches[0].clientX;
@@ -246,28 +310,12 @@ export function ProjectHero() {
             <img
               key={file}
               className={n === i ? "show" : ""}
-              src={art(file)}
+              src={file}
               alt=""
               fetchPriority={n === 0 ? "high" : "low"}
             />
           ))}
         </div>
-        <button
-          tabIndex={-1}
-          aria-hidden="true"
-          className="printStage"
-          onClick={() => view(true)}
-        >
-          {projects.map((item, n) => (
-            <img
-              className={i === n + 1 ? "front" : ""}
-              key={item.slug}
-              src={art(item.plan.file)}
-              alt=""
-              fetchPriority="low"
-            />
-          ))}
-        </button>
         <div className="wrap heroBody">
           {projectHeadline && <div className="eyebrow">{projectHeadline}</div>}
           <BrandHeading te={te} />
@@ -277,34 +325,23 @@ export function ProjectHero() {
             transition={{ duration: 0.5, delay: 0.12 }}
           >
             <p>
-              <span className="wideIntro">
-                {t(
-                  cfg.intro ||
-                    "Explore premium plots at SV Botanica and Hyde Park in Kongara Kalan, South Hyderabad. Compare layouts, check plot sizes and plan a visit.",
-                  cfg.introTe ||
-                    "కొంగర కలాన్‌లో ఎస్‌వీ బొటానికా, హైడ్ పార్క్ లేఅవుట్లు, ప్లాట్ల కొలతలు పోల్చండి. మా సలహాదారుతో స్థల సందర్శన ఏర్పాటు చేసుకోండి.",
-                )}
-              </span>
-              <span className="compactIntro">
-                {t(
-                  cfg.intro || "Explore plots at SV Botanica and Hyde Park in Kongara Kalan.",
-                  cfg.introTe || "కొంగర కలాన్‌లో ఎస్‌వీ బొటానికా, హైడ్ పార్క్ లేఅవుట్లు చూడండి.",
-                )}
-              </span>
+              {t(
+                cfg.intro ||
+                  "Buy, sell, resell or rent land, plots, flats and homes across South Hyderabad and the Bharat Future City area.",
+                cfg.introTe ||
+                  "దక్షిణ హైదరాబాద్, భారత్ ఫ్యూచర్ సిటీ పరిసరాల్లో భూములు, ప్లాట్లు, ఫ్లాట్లు, ఇళ్ల కొనుగోలు, అమ్మకం, పునర్విక్రయం, అద్దె సేవలు.",
+              )}
             </p>
             <div className="buttons">
-              <a className="btn" href="#projects">
-                {t("View Projects", "ప్రాజెక్టులు చూడండి")} <ArrowRight />
+              <a className="btn" href="#find">
+                {t("Find property", "ఆస్తి వెతకండి")} <ArrowRight />
               </a>
-              <a
+              <button
                 className="btn ghost"
-                href={brochure(p)}
-                title={t("Download", "డౌన్‌లోడ్") + " · " + p.name}
-                download
+                onClick={() => ask("Property enquiry")}
               >
-                <Download />
-                {t("Get Brochure", "బ్రోచర్ పొందండి")}
-              </a>
+                {t("Enquire now", "విచారించండి")}
+              </button>
             </div>
           </motion.div>
         </div>
@@ -359,32 +396,23 @@ export function ProjectHero() {
               </button>
             )}
           </div>
-          <button className="layoutPeek" onClick={() => view(true)}>
-            <picture
-              key={i}
-              style={{ "--preview": `url("${art(p.preview)}")` } as React.CSSProperties}
-            >
-              <source
-                media="(max-width: 740px)"
-                srcSet={art(i ? p.plan.file : slides[0].file)}
-              />
-              <img src={art(p.preview)} alt="" />
+          <Link className="layoutPeek" to={slide.to}>
+            <picture key={slide.file}>
+              <img src={slide.file} alt="" />
             </picture>
             <span>
-              <strong>{p.name}</strong>
-              <small>{t("View full layout", "లేఅవుట్ చూడండి")}</small>
+              <strong>{t(slide.title[0], slide.title[1])}</strong>
+              <small>
+                {i === 2
+                  ? t("Find a buyer", "కొనుగోలుదారుని వెతకండి")
+                  : t("View listings", "వివరాలు చూడండి")}
+              </small>
             </span>
-            <Expand />
-          </button>
+            <ArrowUpRight />
+          </Link>
         </div>
       </section>
-      {viewer && (
-        <Viewer
-          slides={projects.map((x) => x.plan)}
-          initial={projects.indexOf(p)}
-          close={() => view(false)}
-        />
-      )}
+      <ServiceRibbon />
       <Figures />
     </>
   );
@@ -395,14 +423,14 @@ export function Portfolio({ page = false }: { page?: boolean }) {
   return (
     <section id="projects" className="wrap portfolio">
       <Reveal className="sectionIntro">
-        <div className="eyebrow">
-          {t("Explore our portfolio", "ప్రాజెక్టుల వివరాలు")}
-        </div>
-        <Title>{t("Our premium projects", "మా ప్రాజెక్టులు")}</Title>
+        <div className="eyebrow">{t("Completed Deals")}</div>
+        <Title>
+          {t("Plots sold in Kongara Kalan", "కొంగర కలాన్‌లో అమ్మిన స్థలాలు")}
+        </Title>
         <p>
           {t(
-            "Compare the two layouts in Kongara Kalan, Ibrahimpatnam. Plot counts are from the plans. Please confirm availability before visiting.",
-            "కొంగర కలాన్‌లోని రెండు లేఅవుట్లను పోల్చండి. ప్లాట్ల సంఖ్య పటం ప్రకారం ఇచ్చాం. సందర్శనకు ముందు లభ్యత నిర్ధారించుకోండి.",
+            "SV Infra developed SV Botanica and Prakruti Avenues developed Hyde Park. We helped owners sell selected plots in each layout. We also work with buyers and sellers across South Hyderabad.",
+            "ఎస్‌వీ బొటానికా ఎస్‌వీ ఇన్‌ఫ్రా లేఅవుట్. హైడ్ పార్క్ ప్రకృతి అవెన్యూస్ లేఅవుట్. వీటిలో కొన్ని ప్లాట్ల అమ్మకాలకు యజమానులకు సహాయం చేశాం. దక్షిణ హైదరాబాద్ అంతటా కొనుగోలు, అమ్మకం సేవలు అందిస్తాం.",
           )}
         </p>
       </Reveal>
@@ -421,7 +449,9 @@ export function Portfolio({ page = false }: { page?: boolean }) {
                 loading="lazy"
                 alt={t(...(i ? p.plan.caption : p.gallery[0].caption))}
               />
-              <span className="developer">{p.developer}</span>
+              <span className="developer">
+                {t("Sold")} · {t("Individual plots", "ఎంపిక చేసిన ప్లాట్లు")}
+              </span>
               <div>
                 <span className="inline">
                   <MapPin size={16} />
@@ -429,20 +459,23 @@ export function Portfolio({ page = false }: { page?: boolean }) {
                 </span>
                 <h3>{p.name}</h3>
                 <p>
-                  {p.plots} {t("plots on plan", "ప్లాట్లు")} &nbsp; · &nbsp;{" "}
-                  {fmt(p.area)} {t("sq. yd.")}
+                  {t("Layout by", "లేఅవుట్")} {p.developer}
                 </p>
                 <span className="explore">
-                  {t("Explore project", "వివరాలు చూడండి")} <ArrowUpRight />
+                  {t("View sales & layout", "వివరాలు చూడండి")} <ArrowUpRight />
                 </span>
               </div>
             </Link>
           </motion.div>
         ))}
       </div>
-      {!page && (
-        <Link to="/projects" className="textlink compareLink">
-          {t("Compare both layouts", "రెండు లేఅవుట్లను పోల్చండి")} <ArrowRight />
+      {page ? (
+        <Link to="/projects#compare" className="textlink compareLink">
+          {t("Compare archived layouts", "పాత పటాలను పోల్చండి")} <ArrowRight />
+        </Link>
+      ) : (
+        <Link to="/completed-deals" className="textlink compareLink">
+          {t("View all completed deals", "పూర్తయిన అమ్మకాలు")} <ArrowRight />
         </Link>
       )}
     </section>
@@ -457,14 +490,14 @@ export function AboutIntro() {
         <h2>{t("Ashtalakshmi Infra Developers", "అష్టలక్ష్మి ఇన్‌ఫ్రా డెవలపర్స్")}</h2>
         <p>
           {t(
-            "We help families and land buyers compare plots, independent houses and resale opportunities across Hyderabad. Our founder, Tulla Dananjay Goud, works directly with buyers and owners to arrange visits and discuss the next steps.",
-            "హైదరాబాద్‌లో ప్లాట్లు, స్వతంత్ర ఇళ్లు, పునర్విక్రయ ఆస్తులను పోల్చడంలో సహాయపడతాం. మా వ్యవస్థాపకుడు తుళ్ల ధనంజయ్ గౌడ్ కొనుగోలుదారులు, యజమానులతో నేరుగా మాట్లాడి సందర్శనలు ఏర్పాటు చేస్తారు.",
+            "Tulla Dananjay Goud helps people buy, sell, resell and rent land, plots, flats and homes across South Hyderabad and the Bharat Future City area.",
+            "తుళ్ల ధనంజయ్ గౌడ్ దక్షిణ హైదరాబాద్, భారత్ ఫ్యూచర్ సిటీ పరిసరాల్లో భూములు, ప్లాట్లు, ఫ్లాట్లు, ఇళ్ల కొనుగోలు, అమ్మకం, పునర్విక్రయం, అద్దెకు సహాయపడతారు.",
           )}
         </p>
         <p>
           {t(
-            "For SV Botanica and Hyde Park, we start with the developer’s plan. Bring a plot number or a preferred size and we’ll help you check the approach road, ask for current documents and arrange a site visit.",
-            "ఎస్‌వీ బొటానికా, హైడ్ పార్క్ కోసం ముందుగా లేఅవుట్ పటాన్ని పరిశీలిస్తాం. ప్లాటు నంబరు లేదా కావాల్సిన కొలతలు చెబితే రహదారి, పత్రాల పరిశీలన, స్థల సందర్శనలో సహకరిస్తాం.",
+            "We arrange visits, bring both parties together to discuss price and payment terms, and coordinate documents and registration. If either side needs funds, we can discuss a loan-assisted agreement.",
+            "సందర్శనలు, ధర, చెల్లింపు నిబంధనలపై చర్చలు, పత్రాలు, రిజిస్ట్రేషన్ సమన్వయం చేస్తాం. ఇరుపక్షాల్లో ఎవరికైనా నిధులు అవసరమైతే రుణ సహాయంపై చర్చిస్తాం.",
           )}
         </p>
         <Link className="textlink" to="/contact">
@@ -473,12 +506,9 @@ export function AboutIntro() {
       </Reveal>
       <Reveal className="companyPhoto">
         <img
-          src={art("entrance")}
+          src="/6.webp"
           loading="lazy"
-          alt={t(
-            "SV Botanica entrance illustration",
-            "ఎస్‌వీ బొటానికా ప్రవేశద్వారం నమూనా",
-          )}
+          alt={t("Illustration of residential plots", "నివాస స్థలాల నమూనా")}
         />
       </Reveal>
     </section>

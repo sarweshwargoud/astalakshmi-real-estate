@@ -1,5 +1,10 @@
 import { OfficeLocation, OfficePhones } from "./OfficeDetails";
-import { indianMobile, officeDefaults, officeMap, officeNumbers } from "./office";
+import {
+  indianMobile,
+  officeDefaults,
+  officeMap,
+  officeNumbers,
+} from "./office";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -41,7 +46,7 @@ import {
   Actions,
   Disclaimer,
 } from "./shared";
-import { type Property, type Row, kinds, places } from "./domain";
+import { type Property, type Row, places } from "./domain";
 import Home from "./Home";
 import ProjectPage, { BookVisit, VisitActions } from "./ProjectPage";
 import { projects, projectPath, art } from "./projects";
@@ -56,7 +61,6 @@ const Admin = lazy(() => import("./Admin")),
   Sell = lazy(() => import("./Sell"));
 const links = [
   ["Home", "/"],
-  ["Projects", "/projects"],
   ["Properties", "/properties"],
   ["Services", "/#services"],
   ["Completed Deals", "/completed-deals"],
@@ -73,10 +77,9 @@ const services = [
 ];
 const categories = [
   ["All Properties", "/properties"],
-  ...[0, 4, 1].map((i) => [
-    kinds[i],
-    "/properties?type=" + encodeURIComponent(kinds[i]),
-  ]),
+  ...["Residential plot", "Open land", "Flat", "Independent house"].map(
+    (kind) => [kind, "/properties?type=" + encodeURIComponent(kind)],
+  ),
   ["Lands & Plots", "/lands"],
   ["Resale", "/resale"],
   ["Rent", "/rent"],
@@ -85,12 +88,16 @@ const titles: Record<string, string> = Object.fromEntries(
   [
     ...links,
     ...services,
-    ...projects.map((p) => [p.name + " · Kongara Kalan", projectPath(p)]),
+    ["Completed plot sales", "/projects"],
+    ...projects.map((p) => [
+      p.name + " · Completed plot sales",
+      projectPath(p),
+    ]),
     ["Saved Properties", "/saved"],
     ["Privacy Policy", "/privacy"],
     ["Terms and Conditions", "/terms"],
     ["Lands & Plots", "/lands"],
-    ["Hyderabad Real Estate Reseller", "/"],
+    ["Properties in South Hyderabad & Bharat Future City", "/"],
   ].map(([x, y]) => [y, x]),
 );
 function Logo() {
@@ -99,7 +106,7 @@ function Logo() {
     <Link className="logo" to="/">
       <img src={cfg.logo || "/mark.svg"} alt="" />
       <span>
-        ASHTALAKSHMI{" "}<small>INFRA DEVELOPERS</small>
+        ASHTALAKSHMI <small>INFRA DEVELOPERS</small>
       </span>
     </Link>
   );
@@ -146,16 +153,11 @@ function Header() {
         <nav>
           {links.map(([text, to]) => {
             const children =
-              text === "Projects"
-                ? [
-                    ["All projects", "/projects"],
-                    ...projects.map((p) => [p.name, projectPath(p)]),
-                  ]
-                : text === "Properties"
-                  ? categories
-                  : text === "Services"
-                    ? services
-                    : null;
+              text === "Properties"
+                ? categories
+                : text === "Services"
+                  ? services
+                  : null;
             return (
               <div
                 key={text}
@@ -241,12 +243,7 @@ function Footer() {
         <div className="footerGrid">
           <div>
             <Logo />
-            <p>
-              {t(
-                "Your Land. Your Home. Your Future.",
-                "మీ స్థలం. మీ ఇల్లు. మీ భవిష్యత్తు.",
-              )}
-            </p>
+            <p>{t("Your Property. Our Priority.", "మీ ఆస్తి. మా ప్రాధాన్యం.")}</p>
             <address className="footerOffice">
               <p>{t("Tulla Dananjay Goud", "తుళ్ల ధనంజయ్ గౌడ్")}</p>
               <OfficeLocation />
@@ -355,18 +352,22 @@ function Site() {
       el.setAttribute("content", value);
     };
     const desc =
-      projectPage?.summary[te ? 1 : 0] ||
+      (projectPage &&
+        (te ? "పూర్తయిన స్థల అమ్మకాలు · " : "Completed plot sales · ") +
+          projectPage.name +
+          " · " +
+          projectPage.summary[te ? 1 : 0]) ||
       p?.description ||
       cfg.seoDescription ||
       title +
-        " · Residential plots in Hyderabad, independent houses for resale, property dealers in Medchal and plots for sale in Shamirpet.";
+        " · Buy, sell, resell or rent land, plots, flats and homes in South Hyderabad and around Bharat Future City. Schedule visits and discuss loan assistance.";
     meta("description", desc);
     meta("og:title", title, "property");
     meta("og:description", desc, "property");
     meta(
       "og:image",
       new URL(
-        p?.images[0] || art(projectPage?.cover || "entrance"),
+        p?.images[0] || (projectPage ? art(projectPage.cover) : "/8.webp"),
         location.origin,
       ).href,
       "property",
@@ -385,7 +386,7 @@ function Site() {
     const schema = document.createElement("script");
     schema.type = "application/ld+json";
     schema.textContent = JSON.stringify(
-      p && !p.is_demo
+      p && !p.is_demo && p.status === "Available"
         ? {
             "@context": "https://schema.org",
             "@type": "RealEstateListing",
@@ -398,7 +399,7 @@ function Site() {
             "@type": "RealEstateAgent",
             name: "Ashtalakshmi Infra Developers",
             founder: "Tulla Dananjay Goud",
-            areaServed: "Hyderabad",
+            areaServed: ["South Hyderabad", "Bharat Future City"],
             address: cfg.address || undefined,
             hasMap: cfg.address ? officeMap(cfg.address) : undefined,
             telephone: officeNumbers(cfg).map((n) => "+91" + n),
@@ -427,8 +428,7 @@ function Site() {
       <div className="loading" />
     );
   const project = projects.find((x) => projectPath(x) === path);
-  const showVisit =
-    path === "/" || path === "/about" || path.startsWith("/projects");
+  const showVisit = path === "/" || path === "/about";
   function contact(wa: boolean, p?: Property) {
     const num = wa ? indianMobile(cfg.whatsapp) : officeNumbers(cfg)[0];
     if (!num) {
@@ -437,14 +437,18 @@ function Site() {
     }
     const message = te
       ? "నమస్కారం, " +
-        (p ? p.title + " · " + p.location : project?.name || "ఆస్తుల") +
+        (p
+          ? p.title + " · " + p.location
+          : project
+            ? project.name + " లో అమ్మకానికి ఉన్న స్థలాల"
+            : "దక్షిణ హైదరాబాద్‌లో స్థలాల") +
         " గురించి వివరాలు, సందర్శన సమయాలు తెలియజేయండి."
       : "Hello Ashtalakshmi Infra Developers, I am interested in " +
         (p
           ? p.title + " in " + p.location
           : project
-            ? project.name + " in Kongara Kalan"
-            : "properties around Hyderabad") +
+            ? "checking whether an owner has a plot for sale in " + project.name
+            : "properties in South Hyderabad and around Bharat Future City") +
         ". Please share more details and available site visit timings.";
     if (wa)
       window.open(
@@ -503,7 +507,7 @@ function Site() {
       </motion.div>
       {showVisit && (
         <div className="floatingVisit">
-          <BookVisit project={project} />
+          <BookVisit />
         </div>
       )}
       <div className="socialLinks">
@@ -523,7 +527,7 @@ function Site() {
       </div>
       {path !== "/" && !path.startsWith("/properties/") && (
         <div className="mobileBar">
-          {showVisit ? <VisitActions project={project} /> : <Actions />}
+          {showVisit ? <VisitActions /> : <Actions layout={!!project} />}
         </div>
       )}
       <Suspense fallback={<div className="shade" />}>
@@ -535,13 +539,21 @@ function Site() {
                     {
                       ["Schedule Visit"]: "సందర్శన అభ్యర్థన",
                       ["Loan enquiry"]: "రుణ సమాచారం",
+                      ["Check plot availability"]: "ప్లాట్ లభ్యత గురించి అడగండి",
                     } as Row
                   )[form.service] || "సంప్రదించండి"
                 : form.service
             }
             close={() => askFor(undefined)}
           >
-            <Enquiry {...form} />
+            <Enquiry
+              {...form}
+              reference={
+                form.service === "Check plot availability"
+                  ? project?.name
+                  : undefined
+              }
+            />
           </Modal>
         )}
         {notice && (
@@ -549,11 +561,11 @@ function Site() {
             <p>
               {te
                 ? "ఈ సేవ ప్రస్తుతం అందుబాటులో లేదు. తిరిగి కాల్ చేయమని కోరవచ్చు."
-                : notice + " is currently unavailable. You can request a callback here."}
+                : notice +
+                  " is currently unavailable. You can request a callback here."}
             </p>
             <Enquiry
               service="Request Callback"
-              project={project?.name}
               p={properties.find((p) => path.endsWith(p.id))}
             />
           </Modal>

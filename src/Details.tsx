@@ -1,16 +1,21 @@
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Expand, Share2 } from "lucide-react";
-import { Actions, Save, useSite, Modal, Empty, Disclaimer, WhatsApp } from "./shared";
+import { Actions, Save, useSite, Modal, Empty, Disclaimer } from "./shared";
+import { PropertyContact } from "./OfficeDetails";
 import { Cards, MapView } from "./Catalogue";
-import { docs, price } from "./domain";
+import { docs, price, isLand, rupees } from "./domain";
 export default function Details() {
   const { id } = useParams(),
-    { properties, t, te, ask, contact } = useSite(),
+    { properties, t, te, ask } = useSite(),
     p = properties.find((x) => x.id === id),
     [current, set] = useState(0),
     [open, show] = useState(false),
     [share, setShare] = useState(false);
+  useEffect(() => {
+    set(0);
+    show(false);
+  }, [id]);
   if (!p)
     return (
       <main className="page">
@@ -19,6 +24,10 @@ export default function Details() {
     );
   const images = p.images || [],
     title = (te && p.titleTe) || p.title;
+  const land = isLand(p);
+  const closed = ["Sold", "Rented", "Archived"].includes(p.status);
+  const reasons = t(p.reasons || "", p.reasonsTe);
+  const outlook = t(p.outlook || "", p.outlookTe);
   const data = {
     kind: t("Property type"),
     area: t("Property area"),
@@ -119,32 +128,111 @@ export default function Details() {
           {gallery(true)}
         </Modal>
       )}
+      <PropertyContact property={p} />
       <div className="detailGrid">
         <div>
           {gallery(false)}
-          <h3>{t("About this property", "ఆస్తి వివరాలు")}</h3>
+          <h3>
+            {land
+              ? t("Why this land?", "ఈ స్థలం ఎందుకు?")
+              : t("About this property", "ఆస్తి వివరాలు")}
+          </h3>
           <p>
             {te && (p.descriptionTe || p.is_demo)
               ? p.descriptionTe ||
                 "ఈ ఆస్తి నమూనా మాత్రమే. సందర్శనకు ముందు స్థల కొలతలు, పత్రాల గురించి అడగండి."
               : p.description}
           </p>
+          {land && (
+            <div className="landNotes">
+              <h4>
+                {p.intent === "Rent"
+                  ? t("Before you rent", "అద్దెకు తీసుకునే ముందు")
+                  : t(
+                      "Reasons to consider this plot",
+                      "ఈ స్థలాన్ని పరిశీలించడానికి కారణాలు",
+                    )}
+              </h4>
+              {reasons && <p>{reasons}</p>}
+              <ul>
+                <li>
+                  {t(
+                    "Compare the asking price per unit with other plots in",
+                    "ఇతర స్థలాలతో యూనిట్ ధర పోల్చండి",
+                  )}{" "}
+                  {t(p.location)} ·{" "}
+                  <b>
+                    {rupees(p.price / p.area)} / {t(p.unit)}
+                    {p.intent === "Rent" && t(" per month", " నెలకు")}
+                  </b>
+                </li>
+                {p.road && (
+                  <li>
+                    {t("Road access", "రోడ్డు సదుపాయం")} · {p.road}{" "}
+                    {t("road", "రోడ్డు")}
+                    {p.facing &&
+                      " · " + t(p.facing) + " " + t("facing", "ముఖం")}
+                  </li>
+                )}
+                {p.nearby && (
+                  <li>
+                    {t("Nearby landmarks", "సమీప ప్రదేశాలు")} ·{" "}
+                    {p.is_demo && te ? t(p.location) + " పట్టణ కేంద్రం" : p.nearby}
+                  </li>
+                )}
+              </ul>
+              <h4>{t("Future use", "భవిష్యత్ వినియోగం")}</h4>
+              <p>
+                {outlook ||
+                  (p.intent === "Rent"
+                    ? t(
+                        "Ask the owner which activities are permitted, how long the lease runs and whether it can be renewed.",
+                        "వినియోగ అనుమతులు, లీజు గడువు, పొడిగింపు గురించి యజమానిని అడగండి.",
+                      )
+                    : t(
+                        "Tell us what you plan to do with the land. We’ll help you request the current land-use records and check access and utility plans with the owner.",
+                        "స్థలాన్ని ఎలా ఉపయోగించాలనుకుంటున్నారో చెప్పండి. భూ వినియోగ పత్రాలు, రహదారి, నీరు, విద్యుత్ వివరాలు యజమాని నుంచి తెలుసుకోవడంలో సహాయపడతాం.",
+                      ))}
+              </p>
+            </div>
+          )}
+          <h3>{t("Property features", "ఆస్తి ప్రత్యేకతలు")}</h3>
           <dl>
-            {Object.entries(data).map(([k, name]) => (
-              <div key={k}>
-                <dt>{name}</dt>
-                <dd>
-                  {k === "area"
-                    ? p.area + " " + t(p.unit)
-                    : k === "loan"
-                      ? t(p.loan ? "Yes" : "No")
-                      : te && p.is_demo && k === "nearby"
-                        ? t(p.location) + " పట్టణ కేంద్రం"
-                        : t(String(p[k] || "—"))}
-                </dd>
-              </div>
-            ))}
+            {Object.entries(data)
+              .filter(([key]) => key === "loan" || p[key])
+              .map(([k, name]) => (
+                <div key={k}>
+                  <dt>{name}</dt>
+                  <dd>
+                    {k === "area"
+                      ? p.area + " " + t(p.unit)
+                      : k === "loan"
+                        ? t(p.loan ? "Yes" : "No")
+                        : te && p.is_demo && k === "nearby"
+                          ? t(p.location) + " పట్టణ కేంద్రం"
+                          : t(String(p[k] || "—"))}
+                  </dd>
+                </div>
+              ))}
           </dl>
+          {p.loan && !closed && (
+            <div className="landNotes">
+              <h4>{t("Loan Assistance")}</h4>
+              <p>
+                {t(
+                  "Buyers and sellers can discuss funding before registration. We’ll coordinate the payment schedule and registration date under the agreed terms, subject to approval.",
+                  "కొనుగోలుదారులు, విక్రేతలు రిజిస్ట్రేషన్ ముందు రుణ సహాయం గురించి చర్చించవచ్చు. ఆమోదం, ఒప్పంద నిబంధనల మేరకు చెల్లింపులు, రిజిస్ట్రేషన్ తేదీ సమన్వయం చేస్తాం.",
+                )}
+              </p>
+              <button
+                className="textlink mt-4"
+                onClick={() => ask("Loan enquiry", p)}
+              >
+                {t("Loan enquiry")} <ArrowRight />
+              </button>
+              <Disclaimer />
+            </div>
+          )}
           <h3>{t("Property documents", "ఆస్తి పత్రాలు")}</h3>
           <dl>
             {Object.entries(docs).map(([k, label]) => (
@@ -165,34 +253,38 @@ export default function Details() {
             {price(p.price, te)}
             {p.intent === "Rent" && t("/month", "/నెల")}
           </h3>
-          <p>
-            {t(
-              "Price and availability are subject to confirmation.",
-              "ధర, లభ్యత నిర్ధారించుకోవాలి.",
-            )}
-          </p>
-          <button className="btn" onClick={() => ask("Schedule Visit", p)}>
-            {t("Schedule Visit")}
-          </button>
-          <button className="btn" onClick={() => ask("Request Callback", p)}>
-            {t("Request Callback")}
-          </button>
-          <button className="btn line" onClick={() => contact(false, p)}>
-            {t("Call")}
-          </button>
-          <button className="btn line" onClick={() => contact(true, p)}>
-            <WhatsApp />
-            WhatsApp
-          </button>
-          {p.loan && (
+          {closed ? (
+            <Link to="/lands" className="btn">
+              {t("Browse other plots", "ఇతర స్థలాలు చూడండి")}
+            </Link>
+          ) : (
             <>
-              <Link
-                className="textlink"
-                to={"/loan-assistance?price=" + p.price}
+              <p>
+                {t(
+                  "Price and availability are subject to confirmation.",
+                  "ధర, లభ్యత నిర్ధారించుకోవాలి.",
+                )}
+              </p>
+              <button
+                className="btn"
+                onClick={() => ask("Property enquiry", p)}
               >
-                {t("Estimate EMI", "వాయిదా లెక్కించండి")}
-              </Link>
-              <Disclaimer />
+                {t("Enquire now", "విచారించండి")} <ArrowRight />
+              </button>
+              <button
+                className="btn line"
+                onClick={() => ask("Schedule Visit", p)}
+              >
+                {t("Schedule Visit")}
+              </button>
+              {p.loan && (
+                <Link
+                  className="textlink"
+                  to={"/loan-assistance?price=" + p.price}
+                >
+                  {t("Estimate EMI", "వాయిదా లెక్కించండి")}
+                </Link>
+              )}
             </>
           )}
         </aside>
@@ -205,7 +297,7 @@ export default function Details() {
           .slice(0, 3)}
       />
       <div className="mobileBar">
-        <Actions p={p} />
+        <Actions p={closed ? undefined : p} />
       </div>
     </main>
   );

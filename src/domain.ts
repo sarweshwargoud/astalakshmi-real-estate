@@ -18,15 +18,39 @@ export const kinds = [
   "Open land",
   "Commercial property",
   "Rental house",
+  "Flat",
 ];
 export const categories = ["Buy", "Resale", "Rent", "Lands & Plots"];
 export const regions: Record<string, string[]> = {
+  "South Hyderabad": [
+    "Bharat Future City",
+    "Ravirala",
+    "Kongara Kalan",
+    "Adibatla",
+    "Maheshwaram",
+    "Shadnagar",
+    "Ibrahimpatnam",
+    "Shamshabad",
+  ],
   "North Hyderabad": ["Medchal", "Kompally", "Shamirpet"],
   "East Hyderabad": ["Uppal", "Ghatkesar"],
   "West Hyderabad": ["Patancheru"],
-  "South Hyderabad": ["Shadnagar", "Maheshwaram", "Ibrahimpatnam"],
-  "Emerging areas": ["Adibatla", "Dundigal", "Yadagirigutta"],
+  "Emerging areas": ["Dundigal", "Yadagirigutta"],
 };
+export const isLand = (p: Property) =>
+  ["Residential plot", "Open land", "Agricultural land"].includes(p.kind);
+export const availablePlots = (rows: Property[]) =>
+  rows
+    .filter(
+      (p) => p.published !== false && p.status === "Available" && isLand(p),
+    )
+    .sort(
+      (a, b) =>
+        Number(!!a.is_demo) - Number(!!b.is_demo) ||
+        Number(regions["South Hyderabad"].includes(b.location)) -
+          Number(regions["South Hyderabad"].includes(a.location)) ||
+        Number(!!b.featured) - Number(!!a.featured),
+    );
 export const places = [
   ...Object.values(regions).flat(),
   "Hyderabad surroundings",
@@ -71,14 +95,15 @@ export function filter(rows: Property[], mode: string, q: URLSearchParams) {
         !["Sold", "Rented"].includes(p.status) &&
         (!mode ||
           (mode === "Lands & Plots"
-            ? [kinds[0], kinds[3], kinds[4]].includes(p.kind)
+            ? isLand(p)
             : mode === "Buy"
               ? p.intent !== "Rent"
               : mode === p.intent)) &&
         (!get("location") ||
           p.location === get("location") ||
           regions[get("location")]?.includes(p.location)) &&
-        (!get("type") || p.kind === get("type")) &&
+        (!get("type") ||
+          (get("type") === "All plots" ? isLand(p) : p.kind === get("type"))) &&
         (!get("loan") || !!p.loan === (get("loan") === "yes")) &&
         p.price >= Number(get("min")) &&
         (!get("max") || p.price <= Number(get("max"))),
@@ -146,6 +171,18 @@ export const dictionary: Record<string, string> = {
   Home: "హోమ్",
   Properties: "ఆస్తులు",
   Services: "సేవలు",
+  "All plots": "అన్ని స్థలాలు",
+  "Bharat Future City": "భారత్ ఫ్యూచర్ సిటీ",
+  Ravirala: "రావిరాల",
+  "Kongara Kalan": "కొంగర కలాన్",
+  Shamshabad: "శంషాబాద్",
+  Buyer: "కొనుగోలుదారు",
+  Seller: "విక్రేత",
+  "I am a": "మీ పాత్ర",
+  "Property enquiry": "ఆస్తి విచారణ",
+  "Message (optional)": "సందేశం (ఐచ్ఛికం)",
+  "Location (optional)": "ప్రాంతం (ఐచ్ఛికం)",
+  "Amount needed (optional)": "కావాల్సిన మొత్తం (ఐచ్ఛికం)",
   "Completed Deals": "పూర్తయిన లావాదేవీలు",
   Projects: "ప్రాజెక్టులు",
   "All projects": "అన్ని ప్రాజెక్టులు",
@@ -224,36 +261,32 @@ export const dictionary: Record<string, string> = {
   Gunta: "గుంట",
   "sq. yd.": "చ. గజాలు",
   "sq. ft.": "చ. అడుగులు",
-  ...Object.fromEntries(
-    [...kinds, ...Object.keys(regions), ...places].map((x, i) => [
-      x,
-      [
-        "నివాస ప్లాట్",
-        "స్వతంత్ర ఇల్లు",
-        "విల్లా",
-        "వ్యవసాయ భూమి",
-        "ఖాళీ స్థలం",
-        "వాణిజ్య ఆస్తి",
-        "అద్దె ఇల్లు",
-        "ఉత్తర హైదరాబాద్",
-        "తూర్పు హైదరాబాద్",
-        "పశ్చిమ హైదరాబాద్",
-        "దక్షిణ హైదరాబాద్",
-        "అభివృద్ధి చెందుతున్న ప్రాంతాలు",
-        "మేడ్చల్",
-        "కొంపల్లి",
-        "శామీర్‌పేట",
-        "ఉప్పల్",
-        "ఘట్‌కేసర్",
-        "పటాన్‌చెరు",
-        "షాద్‌నగర్",
-        "మహేశ్వరం",
-        "ఇబ్రహీంపట్నం",
-        "ఆదిబట్ల",
-        "దుండిగల్",
-        "యాదగిరిగుట్ట",
-        "హైదరాబాద్ పరిసరాలు",
-      ][i],
-    ]),
-  ),
+  "Residential plot": "నివాస ప్లాట్",
+  "Independent house": "స్వతంత్ర ఇల్లు",
+  Villa: "విల్లా",
+  "Agricultural land": "వ్యవసాయ భూమి",
+  "Open land": "ఖాళీ స్థలం",
+  "Commercial property": "వాణిజ్య ఆస్తి",
+  "Rental house": "అద్దె ఇల్లు",
+  Flat: "ఫ్లాట్",
+  "South Hyderabad": "దక్షిణ హైదరాబాద్",
+  "North Hyderabad": "ఉత్తర హైదరాబాద్",
+  "East Hyderabad": "తూర్పు హైదరాబాద్",
+  "West Hyderabad": "పశ్చిమ హైదరాబాద్",
+  "Emerging areas": "అభివృద్ధి చెందుతున్న ప్రాంతాలు",
+  Medchal: "మేడ్చల్",
+  Kompally: "కొంపల్లి",
+  Shamirpet: "శామీర్‌పేట",
+  Uppal: "ఉప్పల్",
+  Ghatkesar: "ఘట్‌కేసర్",
+  Patancheru: "పటాన్‌చెరు",
+  Shadnagar: "షాద్‌నగర్",
+  Maheshwaram: "మహేశ్వరం",
+  Ibrahimpatnam: "ఇబ్రహీంపట్నం",
+  Adibatla: "ఆదిబట్ల",
+  Dundigal: "దుండిగల్",
+  Yadagirigutta: "యాదగిరిగుట్ట",
+  "Hyderabad surroundings": "హైదరాబాద్ పరిసరాలు",
+  "Check plot availability": "ప్లాట్ లభ్యత గురించి అడగండి",
+  "Plot number (optional)": "ప్లాట్ నంబరు (ఐచ్ఛికం)",
 };

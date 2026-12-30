@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -18,7 +18,9 @@ import {
   Building2,
   Waypoints,
 } from "lucide-react";
-import { useSite, Reveal, Modal, WhatsApp } from "./shared";
+import { useSite, Reveal, WhatsApp } from "./shared";
+import { PropertyContact } from "./OfficeDetails";
+import { type Row } from "./domain";
 import { Portfolio, Figures, Viewer } from "./Portfolio";
 import {
   art,
@@ -30,36 +32,16 @@ import {
   type Copy,
   type Project,
 } from "./projects";
-const Enquiry = lazy(() =>
-  import("./Forms").then((m) => ({ default: m.Enquiry })),
-);
-export function BookVisit({ project }: { project?: Project }) {
-  const { t } = useSite(),
-    [open, set] = useState(false);
+export function BookVisit() {
+  const { t, ask } = useSite();
   return (
-    <>
-      <button className="btn bookVisit" onClick={() => set(true)}>
-        <CalendarDays />
-        {t("Book Site Visit", "సందర్శన కోరండి")}
-      </button>
-      {open && (
-        <Modal
-          title={t("Book your site visit", "స్థల సందర్శన కోరండి")}
-          close={() => set(false)}
-        >
-          <Suspense fallback={<div className="loading" />}>
-            <Enquiry
-              service="Schedule Visit"
-              project={project?.name}
-              chooseProject
-            />
-          </Suspense>
-        </Modal>
-      )}
-    </>
+    <button className="btn bookVisit" onClick={() => ask("Schedule Visit")}>
+      <CalendarDays />
+      {t("Book Site Visit", "సందర్శన కోరండి")}
+    </button>
   );
 }
-export function VisitActions({ project }: { project?: Project }) {
+export function VisitActions() {
   const { t, contact } = useSite();
   return (
     <>
@@ -70,7 +52,7 @@ export function VisitActions({ project }: { project?: Project }) {
         <WhatsApp />
         WhatsApp
       </button>
-      <BookVisit project={project} />
+      <BookVisit />
     </>
   );
 }
@@ -87,20 +69,10 @@ function Faq({ project: p }: { project: Project }) {
       p.status,
     ],
     [
+      ["What was sold here?", "ఇక్కడ ఏవి అమ్మారు?"],
       [
-        "Which plots are available, and at what price?",
-        "ఏ ప్లాట్లు అందుబాటులో ఉన్నాయి? ధర ఎంత?",
-      ],
-      [
-        "The layout records plot numbers and dimensions. It does not list current resale inventory or prices. Tell us your preferred plot and budget so we can check with the owner.",
-        "పటంలో ప్లాట్ల సంఖ్యలు, కొలతలు మాత్రమే ఉన్నాయి. మీకు నచ్చిన ప్లాటు, బడ్జెట్ తెలియజేస్తే యజమానితో ధర, లభ్యత నిర్ధారిస్తాం.",
-      ],
-    ],
-    [
-      ["How do I arrange a visit?", "స్థల సందర్శన ఎలా ఏర్పాటు చేసుకోవాలి?"],
-      [
-        "Choose Book Site Visit and suggest a date and time in IST. Wait for the consultant to confirm the meeting point and time before travelling.",
-        "సందర్శనకు మీకు అనుకూలమైన తేదీ, సమయం ఎంచుకోండి. సలహాదారు సమయం, ప్రదేశం నిర్ధారించిన తర్వాత బయలుదేరండి.",
+        "We helped owners complete sales of individual plots here. The full layout is shown for context. See our listings for plots currently offered by owners.",
+        "ఇక్కడ కొన్ని స్థలాల అమ్మకాల్లో యజమానులకు సహాయం చేశాం. పటం పూర్తి లేఅవుట్ చూపిస్తుంది. ప్రస్తుతం అందుబాటులో ఉన్న స్థలాలకు జాబితా చూడండి.",
       ],
     ],
   ];
@@ -135,8 +107,117 @@ function Faq({ project: p }: { project: Project }) {
     </section>
   );
 }
+function PlotSales({
+  project: p,
+  viewPlan,
+}: {
+  project: Project;
+  viewPlan: () => void;
+}) {
+  const { t, data, te, ask } = useSite();
+  const sales: Row[] = data.completed_deals.filter(
+    (d: Row) =>
+      d.layoutName === p.name && d.published && !d.is_demo && d.plotNumber,
+  );
+  const example = p.example;
+  return (
+    <section className="wrap plotSales" id="plot-sales">
+      <div>
+        <div className="eyebrow">{t("Completed Deals")}</div>
+        <h2>
+          {t("Plot sales at", "ప్లాట్ల అమ్మకాలు ·")} {p.name}
+        </h2>
+        <p>
+          {t("This third-party layout was developed by", "ఈ లేఅవుట్ డెవలపర్")}{" "}
+          <strong>{p.developer}</strong>.{" "}
+          {t(
+            "Tulla Dananjay Goud connected individual plot owners with buyers and helped them complete their sales.",
+            "తుళ్ల ధనంజయ్ గౌడ్ కొందరు ప్లాట్ల యజమానులను కొనుగోలుదారులతో కలిపి అమ్మకాలు పూర్తి చేసేందుకు సహాయపడ్డారు.",
+          )}
+        </p>
+        {sales.length ? (
+          <ul className="soldPlots">
+            {sales.map((deal) => (
+              <li key={deal.id}>
+                <strong>
+                  {t("Sold")} · {t("Plot", "ప్లాట్")} {deal.plotNumber}
+                </strong>
+                <span>
+                  {[
+                    deal.area,
+                    deal.month &&
+                      new Date(deal.month + "-01T00:00:00").toLocaleDateString(
+                        te ? "te-IN" : "en-IN",
+                        { month: "long", year: "numeric" },
+                      ),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+                {deal.summary && <p>{deal.summary}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="examplePlot" data-nosnippet="">
+            <button
+              className="plotCrop"
+              aria-label={t("View example on full layout", "పూర్తి లేఅవుట్ చూడండి")}
+              onClick={viewPlan}
+            >
+              <img
+                src={art(p.plan.file)}
+                style={{
+                  transform:
+                    "translate(-" + example.x + "%,-" + example.y + "%)",
+                }}
+                alt=""
+              />
+            </button>
+            <div>
+              <span>{t("Sample plot", "నమూనా ప్లాట్")}</span>
+              <strong>
+                {t("Plot", "ప్లాట్")} {example.number} · {example.area}{" "}
+                {t("sq. yd.")}
+              </strong>
+              <small>{example.dimensions}</small>
+              <p>
+                {t(
+                  "This example comes from the plan. The actual sold plot numbers are unconfirmed.",
+                  "ఇది పటం నుంచి తీసుకున్న నమూనా. అమ్మిన ప్లాట్ల నంబర్లు ఇంకా నిర్ధారించలేదు.",
+                )}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="plotInterest">
+        <h3>{t("Interested in another plot?", "వేరే ప్లాట్ కావాలా?")}</h3>
+        <p>
+          {t(
+            "Open the full layout and share a plot number. We’ll check the owner’s interest in selling and confirm the current asking price.",
+            "పూర్తి లేఅవుట్ చూసి మీకు నచ్చిన ప్లాట్ నంబరు చెప్పండి. యజమానితో మాట్లాడి అమ్మడానికి ఆసక్తి ఉందో, ప్రస్తుత ధర ఎంతో తెలుసుకుంటాం.",
+          )}
+        </p>
+        <div className="buttons">
+          <button className="textlink" onClick={viewPlan}>
+            <Expand size={18} />
+            {t("View full layout", "పూర్తి లేఅవుట్ చూడండి")}
+          </button>
+          <button
+            className="btn"
+            onClick={() => ask("Check plot availability")}
+          >
+            {t("Check plot availability")}
+          </button>
+        </div>
+        <PropertyContact />
+      </div>
+    </section>
+  );
+}
 function Detail({ project: p }: { project: Project }) {
-  const { t } = useSite(),
+  const { t, ask } = useSite(),
     [photo, view] = useState(-1),
     [filter, select] = useState(0);
   const images = [p.plan, ...p.gallery],
@@ -152,9 +233,15 @@ function Detail({ project: p }: { project: Project }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
         >
-          <Link to="/projects">{t("Projects", "ప్రాజెక్టులు")}</Link> &nbsp;/&nbsp;{" "}
-          {p.developer}
+          <Link to="/completed-deals">{t("Completed Deals")}</Link>{" "}
+          &nbsp;/&nbsp; {p.developer}
           <h1>{p.name}</h1>
+          <strong>
+            {t(
+              "Completed sales of individual plots",
+              "విక్రయించిన స్థలాలు · అమ్మకాలు పూర్తయ్యాయి",
+            )}
+          </strong>
           <p>
             {t(
               "Kongara Kalan, Ibrahimpatnam, Ranga Reddy district",
@@ -162,21 +249,31 @@ function Detail({ project: p }: { project: Project }) {
             )}
           </p>
           <div className="buttons">
-            <BookVisit project={p} />
+            <button className="btn" onClick={() => view(0)}>
+              <Expand />
+              {t("View full layout", "పూర్తి లేఅవుట్ చూడండి")}
+            </button>
             <a className="btn ghost" href={brochure(p)} download>
               <Download />
               {t("Download brochure", "బ్రోచర్ పొందండి")}
             </a>
           </div>
         </motion.div>
-        <a href="#project-about" aria-label="About project">
+        <a href="#plot-sales" aria-label="Completed plot sales">
           <ChevronDown />
         </a>
       </section>
+      <PlotSales project={p} viewPlan={() => view(0)} />
+      <div className="planCaption">
+        {t(
+          "Full layout figures from the developer’s plan",
+          "డెవలపర్ పటం ప్రకారం మొత్తం లేఅవుట్ వివరాలు",
+        )}
+      </div>
       <Figures project={p} />
       <section className="wrap block split aboutProject" id="project-about">
         <Reveal>
-          <div className="eyebrow">{t("About the project", "ప్రాజెక్ట్ గురించి")}</div>
+          <div className="eyebrow">{t("Layout details", "లేఅవుట్ వివరాలు")}</div>
           <h2>{p.name}</h2>
           <p>{t(...p.overview)}</p>
           <p className="small">
@@ -281,7 +378,15 @@ function Detail({ project: p }: { project: Project }) {
           )}
         </div>
         {photo >= 0 && (
-          <Viewer slides={images} initial={photo} close={() => view(-1)} />
+          <Viewer
+            slides={images}
+            initial={photo}
+            close={() => view(-1)}
+            enquire={() => {
+              view(-1);
+              ask("Check plot availability");
+            }}
+          />
         )}
       </section>
       <section className="wash">
@@ -330,13 +435,28 @@ function Detail({ project: p }: { project: Project }) {
         <div className="wrap block row flex-wrap">
           <div>
             <div className="eyebrow">{p.name}</div>
-            <h2>{t("See the site in person.", "స్థలాన్ని స్వయంగా చూడండి.")}</h2>
+            <h2>
+              {t("Looking beyond this layout?", "ఇతర ప్రాంతాల్లో వెతుకుతున్నారా?")}
+            </h2>
+            <p>
+              {t(
+                "We handle purchases, sales, resales and rentals of land, plots, flats and homes across South Hyderabad.",
+                "దక్షిణ హైదరాబాద్ అంతటా భూములు, ప్లాట్లు, ఫ్లాట్లు, ఇళ్ల కొనుగోలు, అమ్మకం, పునర్విక్రయం, అద్దె సేవలు అందిస్తాం.",
+              )}
+            </p>
           </div>
-          <BookVisit project={p} />
+          <div className="buttons mt-4">
+            <Link className="btn" to="/properties">
+              {t("All Properties")}
+            </Link>
+            <Link className="btn line" to="/sell">
+              {t("List Your Property")}
+            </Link>
+          </div>
         </div>
       </section>
       <div className="wrap row nextProject">
-        <Link to="/projects">{t("All projects", "అన్ని ప్రాజెక్టులు")}</Link>
+        <Link to="/completed-deals">{t("Completed Deals")}</Link>
         <Link className="textlink" to={projectPath(other)}>
           {other.name} <ArrowRight />
         </Link>
@@ -352,7 +472,7 @@ export default function ProjectPage() {
     return (
       <main className="projectIndex">
         <Portfolio page />
-        <section className="wrap comparePlans">
+        <section id="compare" className="wrap comparePlans">
           <h2>{t("Compare the layouts", "లేఅవుట్లను పోల్చండి")}</h2>
           <table>
             <thead>
@@ -410,9 +530,11 @@ export default function ProjectPage() {
         </section>
         <div className="wrap row nextProject">
           <Link to="/about">{"Ashtalakshmi Infra Developers"}</Link>
-          <BookVisit />
+          <Link to="/lands" className="btn">
+            {t("Lands & Plots")}
+          </Link>
         </div>
       </main>
     );
-  return <Detail project={p} />;
+  return <Detail key={p.slug} project={p} />;
 }

@@ -189,3 +189,34 @@ dd {
     align-items: start;
   }
 }
+
+.landNotes {
+  background: var(--wash);
+  padding: clamp(18px, 2vw, 28px);
+  border-radius: 12px;
+  margin-block: 20px;
+  overflow-wrap: anywhere;
+}
+.landNotes h4 {
+  font-size: 17px;
+  color: var(--accent);
+  font-weight: 750;
+  margin-bottom: 8px;
+}
+.landNotes ul {
+  margin: 10px 0 18px;
+  list-style: disc;
+  padding-left: 20px;
+  line-height: 1.8;
+}
+.landNotes li::marker {
+  color: var(--accent);
+}
+.landNotes p,
+.detailGrid > div > p {
+  white-space: pre-line;
+}
+.detailGrid > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

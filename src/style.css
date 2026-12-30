@@ -6,7 +6,13 @@
   --surface: #fffcf8;
   --wash: #f6f0e7;
   --rule: #e3d9cc;
-  --hero-overlay: linear-gradient(90deg, #fffcf8 0%, #fffcf8f7 21%, #fffcf8dc 38%, #fffcf800 68%);
+  --hero-overlay: linear-gradient(
+    90deg,
+    #fffcf8 0%,
+    #fffcf8f7 21%,
+    #fffcf8dc 38%,
+    #fffcf800 68%
+  );
   --serif: "Cormorant Garamond", Georgia, serif;
   --pad: 7%;
   font-family: "Manrope Variable", "Noto Sans Telugu Variable", sans-serif;
@@ -619,7 +625,14 @@ nav > div:hover > button:after {
 }
 .socialLinks .instagramLink {
   position: relative;
-  background: radial-gradient(circle at 30% 105%, #ffdc80 5%, #ff712f 27%, #e1306c 52%, #a92bb9 74%, #495bdf 100%);
+  background: radial-gradient(
+    circle at 30% 105%,
+    #ffdc80 5%,
+    #ff712f 27%,
+    #e1306c 52%,
+    #a92bb9 74%,
+    #495bdf 100%
+  );
 }
 .socialLinks .whatsapp {
   background: #20c863;
@@ -762,78 +775,168 @@ nav > div:hover > button:after {
 .wash {
   background: var(--wash);
 }
-#services .block {
-  padding-block: clamp(44px, 4vw, 76px);
+#services {
+  padding-block: clamp(40px, 4vw, 74px);
 }
-#services h2 {
-  font-size: clamp(36px, 3.7vw, 62px);
+#services h2,
+.featured h2 {
+  font-size: clamp(34px, 3.6vw, 60px);
+}
+.railControls,
+.plotFilters,
+.plotFilters a,
+.plotRequest,
+.plotService .buttons a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.railControls button {
+  border: 1px solid var(--trim);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
 }
 .services {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 1.5vw, 24px);
-  margin-top: clamp(24px, 2.4vw, 38px);
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 40px) / 3);
+  gap: 20px;
+  padding: 6px 0 20px;
+  margin-top: 26px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--trim) var(--wash);
+  overscroll-behavior-inline: contain;
 }
-.services a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-content: start;
-  align-items: center;
-  padding: clamp(22px, 1.85vw, 32px);
+@media (prefers-reduced-motion: no-preference) {
+  .services {
+    scroll-behavior: smooth;
+  }
+}
+.plotService {
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(21px, 2vw, 34px);
   border: 1px solid var(--rule);
-  border-radius: 15px;
+  border-radius: 14px;
   background: white;
-  box-shadow: 0 3px 10px #432d1508;
-  scroll-margin-bottom: 100px;
+  transition:
+    border-color 0.25s,
+    transform 0.25s;
+}
+.plotService:hover,
+.plotService:focus-within {
+  transform: translateY(-3px);
+  border-color: var(--trim);
 }
 .serviceIcon {
-  width: 54px;
-  height: 54px;
-  padding: 11px;
-  border-radius: 14px;
+  width: 50px;
+  height: 50px;
+  padding: 10px;
+  border-radius: 13px;
   background: var(--wash);
   color: var(--accent);
 }
-.serviceArrow {
-  width: 36px;
-  height: 36px;
-  padding: 6px;
-  border: 1px solid #d9c4ad;
-  border-radius: 50%;
-  color: var(--accent);
-  stroke-width: 2;
-  transition: background 0.2s, color 0.2s;
-}
-.services h3,
-.services p {
-  grid-column: 1 / -1;
-}
 .services h3 {
-  font-size: clamp(27px, 2.1vw, 34px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  margin: 18px 0 8px;
+  font-size: clamp(29px, 2.3vw, 38px);
+  margin: 18px 0 9px;
 }
 .services p {
-  font-size: 16px;
-  font-weight: 500;
-  color: #504942;
-  line-height: 1.55;
-  text-wrap: pretty;
+  font-size: 15px;
+  flex: 1;
+  margin-bottom: 22px;
 }
-.services a:is(:hover, :focus-visible) {
-  border-color: var(--trim);
-  box-shadow: 0 8px 24px #55330f17;
+.plotService .buttons {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  justify-content: space-between;
+  gap: 12px;
 }
-.services a:is(:hover, :focus-visible) .serviceArrow {
-  border-color: var(--accent);
-  background: var(--accent);
+.plotService .buttons a {
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.plotFilters {
+  flex-wrap: wrap;
+  margin: -10px 0 26px;
+}
+.plotFilters button {
+  font-size: 14px;
+  font-weight: 650;
+  border: 1px solid var(--rule);
+  border-radius: 30px;
+  padding: 9px 18px;
+}
+.plotFilters button[aria-pressed="true"],
+.railControls button:hover {
   color: white;
+  background: var(--accent);
 }
-@media (max-width: 1024px) {
+.plotFilters a {
+  margin-left: auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+.plotRequest {
+  background: var(--wash);
+  border-radius: 12px;
+  margin-top: 32px;
+  padding: 22px;
+  justify-content: space-between;
+  gap: 18px;
+}
+.plotRequest .btn {
+  flex: none;
+}
+@media (max-width: 1050px) {
   .services {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: 44%;
+  }
+}
+@media (max-width: 740px) {
+  .services {
+    grid-auto-columns: min(87%, 350px);
+    gap: 13px;
+    margin-top: 14px;
+  }
+  .railControls {
+    gap: 5px;
+  }
+  .railControls button {
+    width: 38px;
+    height: 38px;
+  }
+  #services .row {
+    gap: 8px;
+  }
+  #services h2 {
+    font-size: 30px;
+    text-wrap: pretty;
+  }
+  .plotFilters {
+    gap: 6px;
+  }
+  .plotFilters button {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+  .plotFilters a {
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .plotRequest {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px;
   }
 }
 .tinted,
@@ -1106,7 +1209,12 @@ td {
 }
 .loading {
   min-height: 78vh;
-  background: linear-gradient(110deg, #efe9e1 20%, var(--surface) 40%, #efe9e1 60%);
+  background: linear-gradient(
+    110deg,
+    #efe9e1 20%,
+    var(--surface) 40%,
+    #efe9e1 60%
+  );
   background-size: 300%;
   animation: pulse 1.4s infinite;
 }
@@ -1550,41 +1658,12 @@ textarea {
     font-size: 11px;
   }
   .cards,
-  .services,
   .formGrid,
   .regions > div {
     grid-template-columns: 1fr;
   }
   .cards {
     gap: 35px;
-  }
-  .services {
-    gap: 12px;
-  }
-  .services a {
-    grid-template-columns: auto 1fr auto;
-    gap: 12px;
-    padding: 18px;
-  }
-  .serviceIcon {
-    width: 42px;
-    height: 42px;
-    padding: 8px;
-    border-radius: 11px;
-  }
-  .serviceArrow {
-    grid-area: 1 / 3;
-    width: 30px;
-    height: 30px;
-    padding: 4px;
-  }
-  .services h3 {
-    grid-area: 1 / 2;
-    font-size: 24px;
-    margin: 0;
-  }
-  .services p {
-    font-size: 15px;
   }
   .block,
   .founder {
@@ -1678,5 +1757,58 @@ textarea {
     scroll-behavior: auto !important;
     animation: none !important;
     transition: none !important;
+  }
+}
+
+.propertyContact {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+.propertyContact > * {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  padding: 11px 19px;
+  gap: 11px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: white;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 12px;
+}
+.propertyContact .whatsappGlyph {
+  width: 23px;
+  height: 26px;
+  color: #14854c;
+}
+.propertyContact strong {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.propertyContact > :hover {
+  border-color: var(--trim);
+  box-shadow: 0 3px 14px #4024090e;
+}
+@media (max-width: 640px) {
+  .propertyContact {
+    gap: 7px;
+  }
+  .propertyContact > * {
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+    padding: 10px 4px;
+  }
+  .propertyContact strong {
+    font-size: clamp(11px, 3.18vw, 14px);
+  }
+  .propertyContact svg,
+  .propertyContact .whatsappGlyph {
+    width: 17px;
   }
 }

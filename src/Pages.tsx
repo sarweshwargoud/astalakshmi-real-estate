@@ -12,6 +12,7 @@ export default function Pages() {
   if (pathname === "/completed-deals")
     return (
       <main className="pt-20">
+        <Portfolio page />
         <Deals all />
       </main>
     );
@@ -23,21 +24,20 @@ export default function Pages() {
             <div className="eyebrow">{t("About")}</div>
             <h1>
               {t(
-                "Your Land. Your Home. Your Future.",
-                "మీ స్థలం. మీ ఇల్లు. మీ భవిష్యత్తు.",
+                "Your Property. Our Priority.",
+                "మీ ఆస్తి. మా ప్రాధాన్యం.",
               )}
             </h1>
             <p>
               {t(
-                "Independent property guidance across Hyderabad and the surrounding areas.",
-                "హైదరాబాద్ పరిసరాల్లో ఆస్తుల ఎంపికకు వ్యక్తిగత మార్గదర్శకత్వం.",
+                "Land, plots, flats and homes for sale, resale and rent across South Hyderabad and around Bharat Future City.",
+                "దక్షిణ హైదరాబాద్, భారత్ ఫ్యూచర్ సిటీ ప్రాంతంలో భూములు, ప్లాట్లు, ఫ్లాట్లు, ఇళ్ల కొనుగోలు, అమ్మకం, అద్దె సేవలు.",
               )}
             </p>
           </div>
         </div>
         <AboutIntro />
         <Founder />
-        <Portfolio />
         <Journey />
       </main>
     );
@@ -58,13 +58,21 @@ export default function Pages() {
             <h3>{t("Tulla Dananjay Goud", "తుళ్ల ధనంజయ్ గౌడ్")}</h3>
             <p>
               {t(
-                "Contact me to buy or sell plots, land and houses.",
+                "Contact me to buy, sell, resell or rent in South Hyderabad and around Bharat Future City.",
                 "ప్లాట్లు, భూములు, ఇళ్ల కొనుగోలు లేదా అమ్మకం కోసం నన్ను సంప్రదించండి.",
               )}
             </p>
             <OfficePhones />
-            {cfg.hours && <p>{t("Business hours (IST)", "పని వేళలు")} · {cfg.hours}</p>}
-            {cfg.email && <a className="textlink" href={"mailto:" + cfg.email}>{cfg.email}</a>}
+            {cfg.hours && (
+              <p>
+                {t("Business hours (IST)", "పని వేళలు")} · {cfg.hours}
+              </p>
+            )}
+            {cfg.email && (
+              <a className="textlink" href={"mailto:" + cfg.email}>
+                {cfg.email}
+              </a>
+            )}
             {indianMobile(cfg.whatsapp) && (
               <button className="btn line" onClick={() => contact(true)}>
                 <WhatsApp />
@@ -115,10 +123,10 @@ export default function Pages() {
           "ధర, లభ్యత, విస్తీర్ణం, అనుమతులు, యాజమాన్యం, పత్రాలు స్వతంత్రంగా నిర్ధారించుకోండి. నమూనా వివరాలు కల్పితం. లాభాలకు హామీ లేదు.",
         ],
         [
-          "Brokerage and registration",
-          "Agree any brokerage fee, payer and payment schedule in writing before proceeding. Enquiries do not create agreements. Ownership transfers through applicable registration. This website does not take payments, hold funds or process loans.",
-          "కమీషన్, రిజిస్ట్రేషన్",
-          "కమీషన్, చెల్లింపు వివరాలను ముందుగానే లిఖితపూర్వకంగా నిర్ణయించండి. విచారణ ఒప్పందం కాదు. రిజిస్ట్రేషన్ ద్వారానే యాజమాన్యం మారుతుంది. ఇక్కడ చెల్లింపులు, రుణ ప్రక్రియ జరగవు.",
+          "Service fees and registration",
+          "Agree any service fee, payer and payment schedule in writing before proceeding. Enquiries do not create agreements. Ownership transfers through applicable registration. This website does not take payments, hold funds or process loans.",
+          "సేవా రుసుము, రిజిస్ట్రేషన్",
+          "సేవా రుసుము, చెల్లింపు వివరాలను ముందుగానే లిఖితపూర్వకంగా నిర్ణయించండి. విచారణ ఒప్పందం కాదు. రిజిస్ట్రేషన్ ద్వారానే యాజమాన్యం మారుతుంది. ఇక్కడ చెల్లింపులు, రుణ ప్రక్రియ జరగవు.",
         ],
       ];
   return (

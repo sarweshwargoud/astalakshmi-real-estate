@@ -45,16 +45,19 @@ export default function Finance() {
       <Head
         label={t("Loan Assistance")}
         title={t(
-          "Your dream property, with flexible financing possibilities.",
-          "మీ కలల ఆస్తికి రుణ అవకాశాలు.",
+          "Loan assistance for buyers and sellers",
+          "కొనుగోలుదారులు, విక్రేతలకు రుణ సహాయం",
         )}
       >
         <p>
           {t(
-            "Explore loan-assisted property deals and financing guidance based on your eligibility and property requirements.",
-            "మీ అర్హత, ఆస్తి అవసరాలకు అనుగుణంగా రుణ మార్గాలు తెలుసుకోండి.",
+            "If you need funds to complete a purchase or sale, tell us the amount and your timeline. We’ll discuss the terms with both parties and coordinate the agreement, payments and registration. Funding and timing depend on eligibility, documents and approval.",
+            "కొనుగోలు లేదా అమ్మకానికి అవసరమైన మొత్తం, గడువు చెప్పండి. ఇరుపక్షాలతో నిబంధనలు చర్చించి ఒప్పందం, చెల్లింపులు, రిజిస్ట్రేషన్ సమన్వయం చేస్తాం. రుణం, గడువు అర్హత, పత్రాలు, ఆమోదంపై ఆధారపడి ఉంటాయి.",
           )}
         </p>
+        <a className="btn mt-5" href="#loan-enquiry">
+          {t("Loan enquiry")}
+        </a>
       </Head>
       <div className="panel split">
         <div>
@@ -135,33 +138,15 @@ export default function Finance() {
           </p>
         </div>
       </div>
-      <section className="split block">
+      <section id="loan-enquiry" className="split block">
         <div>
           <h2>{t("Loan enquiry", "రుణ విచారణ")}</h2>
-          <ul className="list-disc ml-5 mb-6 leading-9">
-            {[
-              "Home loan assistance",
-              "Residential plot loan assistance",
-              "Property financing consultation",
-              "Loan eligibility guidance",
-              "EMI estimation",
-              "Documentation guidance",
-            ].map((x, i) => (
-              <li key={x}>
-                {t(
-                  x,
-                  [
-                    "గృహ రుణ సహాయం",
-                    "నివాస స్థల రుణ సహాయం",
-                    "ఆస్తి రుణ సలహా",
-                    "రుణ అర్హత మార్గదర్శకత్వం",
-                    "వాయిదా అంచనా",
-                    "పత్రాలపై సలహా",
-                  ][i],
-                )}
-              </li>
-            ))}
-          </ul>
+          <p className="mb-6">
+            {t(
+              "Share your role in the sale and the help you need. We’ll call to discuss the property, payment schedule and registration date.",
+              "మీ పాత్ర, అవసరం తెలియజేయండి. ఆస్తి, చెల్లింపు గడువు, రిజిస్ట్రేషన్ తేదీ గురించి మాట్లాడటానికి ఫోన్ చేస్తాం.",
+            )}
+          </p>
           <Disclaimer />
           <Link to="/buy?loan=yes" className="textlink mt-4">
             {t("View listings with loan assistance", "రుణ సహాయం ఉన్న ఆస్తులు")} ↗

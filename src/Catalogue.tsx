@@ -11,6 +11,7 @@ import {
   Search,
   ChevronDown,
   ArrowUpRight,
+  ArrowRight,
   Banknote,
   Landmark,
   Map,
@@ -71,7 +72,7 @@ export function SearchPanel({ home = false }: { home?: boolean }) {
       House,
       t("Property type"),
       t("All property types", "అన్ని రకాలు"),
-      kinds,
+      ["All plots", ...kinds],
     ],
     ["budget", IndianRupee, t("Budget"), t("Any budget", "ఏ బడ్జెట్ అయినా"), []],
     [
@@ -235,7 +236,11 @@ export function Cards({ items }: { items: Property[] }) {
                 />
               </Link>
               <div className="flags">
-                <span>{t(p.status === "Available" ? p.intent : p.status)}</span>
+                <span>
+                  {p.status === "Available" && p.intent === "Buy"
+                    ? t("For sale", "అమ్మకానికి")
+                    : t(p.status === "Available" ? p.intent : p.status)}
+                </span>
                 {p.is_demo && <span>{t("Demo Listing", "నమూనా ఆస్తి")}</span>}
               </div>
               <Save p={p} />
@@ -371,7 +376,7 @@ export function Compare({ items }: { items: Property[] }) {
 export default function Catalogue() {
   const { pathname, search } = useLocation(),
     [q, set] = useSearchParams(),
-    { properties, t, saved } = useSite(),
+    { properties, t, saved, ask } = useSite(),
     bookmarks = pathname === "/saved",
     map = q.get("view") === "map";
   const items = bookmarks
@@ -385,7 +390,10 @@ export default function Catalogue() {
   return (
     <main className="wrap page">
       <Head
-        label={t("Hyderabad & surroundings", "హైదరాబాద్ పరిసరాలు")}
+        label={t(
+          "South Hyderabad & Bharat Future City",
+          "దక్షిణ హైదరాబాద్, భారత్ ఫ్యూచర్ సిటీ",
+        )}
         title={t(
           bookmarks
             ? "Saved Properties"
@@ -447,6 +455,27 @@ export default function Catalogue() {
             "నమూనా చిత్రాలు, ప్రాంతాలు సూచన కోసం మాత్రమే.",
           )}
         </p>
+      )}
+      {!bookmarks && (
+        <div className="row flex-wrap gap-3 mb-6">
+          <button
+            className="textlink"
+            onClick={() =>
+              ask(
+                pathname === "/rent"
+                  ? "Rent"
+                  : pathname === "/resale"
+                    ? "Resale"
+                    : "Buy",
+              )
+            }
+          >
+            {t("Tell us what you need", "మీ అవసరం చెప్పండి")} <ArrowRight />
+          </button>
+          <Link to="/sell" className="textlink">
+            {t("Sell your property", "ఆస్తి అమ్మండి")} <ArrowRight />
+          </Link>
+        </div>
       )}
       <motion.div
         key={search}

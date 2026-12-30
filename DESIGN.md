@@ -2,7 +2,7 @@
 
 The palette pairs warm ivory (#FFFCF8) and sand (#F6F0E7) with charcoal text (#292624), bronze controls (#84532F) and fine brass rules (#BD8D5D). Use white for navigation, forms and cards. Cormorant Garamond carries large headlines, Manrope handles controls and tabular figures, and Noto Sans Telugu gets extra leading.
 
-The desktop home page opens with an ivory gradient over the entrance photograph. The two plans rotate into view on the right. On mobile, a short introduction sits above the slideshow. The project name and playback controls share one row, and tapping the image opens the full layout. Contact buttons follow the project cards. Figures count up over four seconds when they come into view. Visitors who prefer reduced motion see the final values immediately.
+The homepage rotates illustrative property photos. An olive strip with gold separators scrolls below the introduction, with a pause button and a manually scrollable version for reduced motion. Counters show the number of listed plots, plot services and layouts with past sales. Visitors who prefer reduced motion see final figures immediately. The services row supports horizontal scrolling, arrow buttons and touch. Only the completed sales section and archive use the SV Botanica and Hyde Park plans.
 
 Home leads to a shared catalogue with intent routes, filters, maps, details, saved comparisons and enquiries. Services lead to seller intake, finance, consultation and the sold portfolio. About, contact and legal complete the public routes. Private tools cover review, inventory, CRM, visits, loan enquiries, deals, ledger, settings and audit.
 

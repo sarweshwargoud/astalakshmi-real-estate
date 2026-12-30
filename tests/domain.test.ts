@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   costPerFoot,
+  availablePlots,
   emi,
   filter,
   financials,
@@ -112,4 +113,95 @@ test("intake strips privileged fields and rejects invalid consent, spam and mobi
   ])
     assert.equal(intake.enquiries.safeParse({ ...r, ...x }).success, false);
   assert.ok(toCSV([{ name: "=1+1" }]).includes("'=1+1"));
+});
+
+test("plot browsing prioritizes local available land and separates demos", () => {
+  const plot: Property = {
+    id: "1",
+    title: "Plot",
+    area: 120,
+    unit: "sq. yd.",
+    images: [],
+    status: "Available",
+    intent: "Buy",
+    location: "Bharat Future City",
+    kind: "Residential plot",
+    price: 50000,
+  };
+  const resale = { ...plot, intent: "Resale", location: "Medchal" };
+  const demo = { ...plot, is_demo: true, featured: true };
+  const home = { ...plot, kind: "Villa" };
+  const excluded = [
+    "Sold",
+    "Rented",
+    "Reserved",
+    "Archived",
+    "Under negotiation",
+  ].map((status) => ({ ...plot, status }));
+  assert.deepEqual(
+    availablePlots([
+      demo,
+      ...excluded,
+      home,
+      resale,
+      plot,
+      { ...plot, published: false },
+    ]),
+    [plot, resale, demo],
+  );
+  assert.deepEqual(
+    filter(
+      [plot, home, resale],
+      "Buy",
+      new URLSearchParams("type=All+plots&location=South+Hyderabad"),
+    ),
+    [plot],
+  );
+});
+test("buyer and seller requests accept a short message without a loan amount", () => {
+  const request = {
+    name: "Demo",
+    phone: "9000000000",
+    consent: true,
+    message: "Please call",
+    amount: "",
+  };
+  for (const role of ["Buyer", "Seller"]) {
+    const saved = intake.loan_enquiries.parse({ ...request, role });
+    assert.equal(saved.role, role);
+    assert.equal(saved.amount, undefined);
+  }
+  assert.equal(
+    intake.loan_enquiries.safeParse({
+      ...request,
+      role: "Seller",
+      amount: "-1",
+    }).success,
+    false,
+  );
+});
+
+test("flat submissions and optional plot references survive enquiry validation", () => {
+  const base = { name: "Test", phone: "9000000000", consent: true };
+  const flat = intake.property_submissions.parse({
+    ...base,
+    kind: "Flat",
+    intent: "Rent",
+    location: "Ravirala",
+    area: 850,
+    unit: "sq. ft.",
+    price: 15000,
+    contact: "Call",
+    privacy: true,
+  });
+  assert.equal(flat.kind, "Flat");
+  assert.equal(
+    intake.enquiries.parse({
+      ...base,
+      service: "Check plot availability",
+      location: "Hyde Park",
+      plotNumber: "77",
+    }).plotNumber,
+    "77",
+  );
 });
