@@ -484,8 +484,14 @@ try {
       assert.ok(await page.locator(".socialLinks").isHidden());
       assert.ok(await page.locator(".homeActions .instagramLink").isVisible());
       assert.ok(await page.locator(".homeActions .whatsappGlyph").isVisible());
-      for (const slide of [2, 3]) {
+      for (const slide of [1, 2, 3]) {
         await btn("Slide " + slide).click();
+        const background = page.locator(".projectScene img.show");
+        assert.ok(await background.isVisible(), "Missing mobile intro photo");
+        assert.equal(
+          await background.getAttribute("src"),
+          await page.locator(".layoutPeek img").getAttribute("src"),
+        );
         const readable = await page.locator(".projectHero").evaluate((hero) => {
           const intro = hero.querySelector(".heroBody");
           const preview = hero.querySelector(".layoutPeek");

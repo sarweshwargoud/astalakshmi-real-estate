@@ -848,6 +848,13 @@
 }
 @media (max-width: 740px) {
   .projectHero.hero {
+    --hero-overlay: linear-gradient(
+      180deg,
+      #fffcf899,
+      #fffcf8cf 19%,
+      #fffcf8e6 43%,
+      var(--surface) 68%
+    );
     display: block;
     margin-top: 75px;
     height: auto;
@@ -882,9 +889,6 @@
   }
   .projectHero h1 > span + span {
     max-width: none;
-  }
-  .projectScene {
-    display: none;
   }
   .compactIntro {
     display: inline;
