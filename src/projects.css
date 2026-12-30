@@ -1053,8 +1053,8 @@
 }
 
 .serviceRibbon {
-  background: #3c4820;
-  color: #fff9e7;
+  background: var(--accent);
+  color: var(--surface);
   display: flex;
   align-items: center;
   min-height: clamp(48px, 4vw, 64px);
@@ -1095,7 +1095,7 @@
 }
 .ribbonTrack li span {
   margin: 0 clamp(25px, 3.25vw, 64px);
-  color: #e4c363;
+  color: #f4d4ae;
   font-size: 15px;
 }
 :lang(te) .ribbonTrack li {
@@ -1109,7 +1109,7 @@
   place-items: center;
   width: 46px;
   height: 44px;
-  color: #f6d989;
+  color: inherit;
 }
 .serviceRibbon button:focus-visible {
   outline: 2px solid white;
